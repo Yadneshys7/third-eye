@@ -37,7 +37,7 @@ small{color:#bbb;text-align:center}
 <button id="ask">🎤 WHERE TO GO?</button>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 5</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 6</small>
 
 <script>
 const L = {
@@ -129,6 +129,7 @@ async function start(){
     say(L[sel.value].start);
     lastAt=Date.now();
     loop(id);
+    askAll();
   }catch(e){
     listening=false;
     if(id===run)stop('Problem: '+(e.name==='NotAllowedError'?'Camera permission is blocked':e.message)+'. Tap to try again.');
@@ -194,6 +195,19 @@ const X={
  kn:['ನಾನು ಕೇಳಿದ್ದು','ನಡೆದು ಹೋಗಲು ಇದು ತುಂಬಾ ದೂರ. ಯಾರದಾದರೂ ಸಹಾಯದಿಂದ ಆಟೋ ಅಥವಾ ಬಸ್ ಹಿಡಿಯಿರಿ.','ಕೇಳಿಸಲಿಲ್ಲ. ಪರದೆ ಒತ್ತಿ ಬೀಪ್ ನಂತರ ಮಾತನಾಡಿ.','ಸ್ವಲ್ಪ ಇರಿ','AI ಈಗ ಲಭ್ಯವಿಲ್ಲ.','ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.']
 };
 const x=i=>X[sel.value][i];
+const LOC={
+ en:'Location is off. Please ask someone to turn on location and allow it.',
+ hi:'लोकेशन बंद है। किसी से लोकेशन चालू करने और अनुमति देने को कहें।',
+ te:'లొకేషన్ ఆఫ్‌లో ఉంది. దాన్ని ఆన్ చేసి అనుమతి ఇవ్వమని ఎవరినైనా అడగండి.',
+ ta:'இருப்பிடம் அணைக்கப்பட்டுள்ளது. அதை இயக்கி அனுமதி கொடுக்க ஒருவரிடம் கேளுங்கள்.',
+ kn:'ಲೊಕೇಶನ್ ಆಫ್ ಆಗಿದೆ. ಅದನ್ನು ಆನ್ ಮಾಡಿ ಅನುಮತಿ ನೀಡಲು ಯಾರನ್ನಾದರೂ ಕೇಳಿ.'
+};
+const why=(e,other)=>[1,2,3].includes(e.code)?LOC[sel.value]:other;
+// ask for mic and location on the first tap, so a helper can allow everything once
+async function askAll(){
+  try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop())}catch(e){}
+  try{await where()}catch(e){if(running&&!listening)say(why(e,tx(8)))}
+}
 let audio;
 function beep(){
   try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator();o.frequency.value=900;o.connect(audio.destination);o.start();o.stop(audio.currentTime+0.15)}catch(e){}
@@ -224,7 +238,7 @@ async function find(words,id){
     if(m>5000)return say(`${tx(1)}: ${name}. ${(m/1000).toFixed(1)} km. ${x(1)}`);
     pending=list[0];ask.textContent='✅ START WALKING';
     say(`${tx(1)}: ${name}. ${Math.round(m)} ${tx(6)}. ${tx(2)}`);
-  }catch(e){if(id===job)say(tx(8))}
+  }catch(e){if(id===job)say(why(e,tx(8)))}
 }
 async function guide(){
   const dest=pending,id=++job;pending=null;ask.textContent='✖ CANCEL ROUTE';
@@ -234,8 +248,8 @@ async function guide(){
     if(id!==job)return;
     steps=data.routes[0].legs[0].steps;next=1;told=0;
     say(tx(10));
-    watch=navigator.geolocation.watchPosition(move,()=>{endNav();say(tx(8))},{enableHighAccuracy:true});
-  }catch(e){if(id===job){endNav();say(tx(8))}}
+    watch=navigator.geolocation.watchPosition(move,e=>{endNav();say(why(e,tx(8)))},{enableHighAccuracy:true});
+  }catch(e){if(id===job){endNav();say(why(e,tx(8)))}}
 }
 function move(p){
   const s=steps[next];if(!s||listening)return;
@@ -279,7 +293,7 @@ async function whereAmI(id){
     const me=await where();
     const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=${sel.value}&lat=${me.latitude}&lon=${me.longitude}`);
     if(id===job)say(r.display_name.split(',').slice(0,3).join(','));
-  }catch(e){if(id===job)say(tx(8))}
+  }catch(e){if(id===job)say(why(e,tx(8)))}
 }
 function photo(){
   if(!cam.videoWidth)return null;
