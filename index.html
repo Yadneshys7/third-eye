@@ -35,7 +35,7 @@ small{color:#bbb;text-align:center}
 <button id="go">START</button>
 <button id="ask">🎤 WHERE TO GO?</button>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 3</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 4</small>
 
 <script>
 const L = {
@@ -100,7 +100,7 @@ async function loadAI(){
   const mp=await import(base+'/vision_bundle.mjs');
   const files=await mp.FilesetResolver.forVisionTasks(base+'/wasm');
   const det=await mp.ObjectDetector.createFromOptions(files,{
-    baseOptions:{modelAssetPath:'https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite2/resolve/main/efficientdet_lite2_float16.tflite',delegate:'CPU'},
+    baseOptions:{modelAssetPath:'https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/resolve/main/efficientdet_lite0_float16.tflite',delegate:'CPU'},
     runningMode:'IMAGE',scoreThreshold:0.3,maxResults:10});
   return {detect:async v=>det.detect(v).detections.map(d=>{const b=d.boundingBox;
     return {class:d.categories[0].categoryName,bbox:[b.originX,b.originY,b.width,b.height]}})};
@@ -139,7 +139,7 @@ async function loop(id){
     if(id!==run)return;
     announce(found);
   }catch(e){return stop('Something went wrong. Stopped.')}
-  setTimeout(()=>loop(id),600);
+  setTimeout(()=>loop(id),150);
 }
 
 function announce(found){
