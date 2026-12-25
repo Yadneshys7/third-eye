@@ -37,7 +37,7 @@ small{color:#bbb;text-align:center}
 <button id="ask">🎤 WHERE TO GO?</button>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 6</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 7</small>
 
 <script>
 const L = {
@@ -188,13 +188,20 @@ function endNav(){
 }
 // added strings, order: heard, tooFar, notHeard, wait, noAI, mic
 const X={
- en:['I heard','That is too far to walk. Please take an auto or bus with help.','I did not hear you. Tap and speak after the beep.','Please wait','The AI is not available now.','Please allow the microphone.'],
- hi:['मैंने सुना','यह पैदल जाने के लिए बहुत दूर है। किसी की मदद से ऑटो या बस लें।','सुनाई नहीं दिया। स्क्रीन दबाकर बीप के बाद बोलें।','रुकिए','AI अभी उपलब्ध नहीं है।','माइक्रोफ़ोन की अनुमति दें।'],
- te:['నేను విన్నది','ఇది నడవడానికి చాలా దూరం. ఎవరి సహాయంతోనైనా ఆటో లేదా బస్సు ఎక్కండి.','వినబడలేదు. స్క్రీన్ నొక్కి బీప్ తర్వాత మాట్లాడండి.','కొంచెం ఆగండి','AI ఇప్పుడు అందుబాటులో లేదు.','మైక్రోఫోన్ అనుమతి ఇవ్వండి.'],
- ta:['நான் கேட்டது','நடந்து செல்ல இது மிகவும் தூரம். ஒருவர் உதவியுடன் ஆட்டோ அல்லது பேருந்தில் செல்லுங்கள்.','கேட்கவில்லை. திரையைத் தொட்டு பீப் ஒலிக்குப் பிறகு பேசுங்கள்.','காத்திருங்கள்','AI இப்போது கிடைக்கவில்லை.','மைக்ரோஃபோன் அனுமதி கொடுங்கள்.'],
- kn:['ನಾನು ಕೇಳಿದ್ದು','ನಡೆದು ಹೋಗಲು ಇದು ತುಂಬಾ ದೂರ. ಯಾರದಾದರೂ ಸಹಾಯದಿಂದ ಆಟೋ ಅಥವಾ ಬಸ್ ಹಿಡಿಯಿರಿ.','ಕೇಳಿಸಲಿಲ್ಲ. ಪರದೆ ಒತ್ತಿ ಬೀಪ್ ನಂತರ ಮಾತನಾಡಿ.','ಸ್ವಲ್ಪ ಇರಿ','AI ಈಗ ಲಭ್ಯವಿಲ್ಲ.','ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.']
+ en:['I heard','That is too far to walk. Please take an auto or bus with help.','I did not hear you. Tap and speak after the beep.','Please wait','The AI is not available now.','Please allow the microphone.','You are at','GPS signal is weak, so this may be wrong. Go near the open sky.'],
+ hi:['मैंने सुना','यह पैदल जाने के लिए बहुत दूर है। किसी की मदद से ऑटो या बस लें।','सुनाई नहीं दिया। स्क्रीन दबाकर बीप के बाद बोलें।','रुकिए','AI अभी उपलब्ध नहीं है।','माइक्रोफ़ोन की अनुमति दें।','आप यहाँ हैं','GPS कमज़ोर है, जानकारी गलत हो सकती है। खुली जगह में जाएँ।'],
+ te:['నేను విన్నది','ఇది నడవడానికి చాలా దూరం. ఎవరి సహాయంతోనైనా ఆటో లేదా బస్సు ఎక్కండి.','వినబడలేదు. స్క్రీన్ నొక్కి బీప్ తర్వాత మాట్లాడండి.','కొంచెం ఆగండి','AI ఇప్పుడు అందుబాటులో లేదు.','మైక్రోఫోన్ అనుమతి ఇవ్వండి.','మీరు ఇక్కడ ఉన్నారు','GPS బలహీనంగా ఉంది, ఇది తప్పు కావచ్చు. బయట ఖాళీ ప్రదేశానికి వెళ్ళండి.'],
+ ta:['நான் கேட்டது','நடந்து செல்ல இது மிகவும் தூரம். ஒருவர் உதவியுடன் ஆட்டோ அல்லது பேருந்தில் செல்லுங்கள்.','கேட்கவில்லை. திரையைத் தொட்டு பீப் ஒலிக்குப் பிறகு பேசுங்கள்.','காத்திருங்கள்','AI இப்போது கிடைக்கவில்லை.','மைக்ரோஃபோன் அனுமதி கொடுங்கள்.','நீங்கள் இருக்கும் இடம்','GPS பலவீனமாக உள்ளது, இது தவறாக இருக்கலாம். திறந்த வெளிக்குச் செல்லுங்கள்.'],
+ kn:['ನಾನು ಕೇಳಿದ್ದು','ನಡೆದು ಹೋಗಲು ಇದು ತುಂಬಾ ದೂರ. ಯಾರದಾದರೂ ಸಹಾಯದಿಂದ ಆಟೋ ಅಥವಾ ಬಸ್ ಹಿಡಿಯಿರಿ.','ಕೇಳಿಸಲಿಲ್ಲ. ಪರದೆ ಒತ್ತಿ ಬೀಪ್ ನಂತರ ಮಾತನಾಡಿ.','ಸ್ವಲ್ಪ ಇರಿ','AI ಈಗ ಲಭ್ಯವಿಲ್ಲ.','ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.','ನೀವು ಇರುವ ಸ್ಥಳ','GPS ದುರ್ಬಲವಾಗಿದೆ, ಇದು ತಪ್ಪಾಗಿರಬಹುದು. ತೆರೆದ ಜಾಗಕ್ಕೆ ಹೋಗಿ.']
 };
 const x=i=>X[sel.value][i];
+async function hereText(me){
+  let t='';
+  try{const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=${sel.value}&lat=${me.latitude}&lon=${me.longitude}`);
+    t=`${x(6)}: ${r.display_name.split(',').slice(0,3).join(',')}. `}catch(e){}
+  if(me.accuracy>100)t+=x(7)+' ';
+  return t;
+}
 const LOC={
  en:'Location is off. Please ask someone to turn on location and allow it.',
  hi:'लोकेशन बंद है। किसी से लोकेशन चालू करने और अनुमति देने को कहें।',
@@ -231,13 +238,15 @@ async function find(words,id){
     const me=await where(),d=0.3;
     const list=await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=10&viewbox=${me.longitude-d},${me.latitude+d},${me.longitude+d},${me.latitude-d}&q=${encodeURIComponent(q)}`);
     if(id!==job)return;
+    const here=await hereText(me);
+    if(id!==job)return;
     const far=p=>metres(me.latitude,me.longitude,+p.lat,+p.lon);
     list.sort((a,b)=>far(a)-far(b));
     if(!list.length)return say(`${x(0)} ${q}. ${tx(8)}`);
     const name=list[0].display_name.split(',').slice(0,2).join(','),m=far(list[0]);
-    if(m>5000)return say(`${tx(1)}: ${name}. ${(m/1000).toFixed(1)} km. ${x(1)}`);
+    if(m>5000)return say(`${here}${tx(1)}: ${name}. ${(m/1000).toFixed(1)} km. ${x(1)}`);
     pending=list[0];ask.textContent='✅ START WALKING';
-    say(`${tx(1)}: ${name}. ${Math.round(m)} ${tx(6)}. ${tx(2)}`);
+    say(`${here}${tx(1)}: ${name}. ${Math.round(m)} ${tx(6)}. ${tx(2)}`);
   }catch(e){if(id===job)say(why(e,tx(8)))}
 }
 async function guide(){
@@ -290,9 +299,8 @@ function command(words,id){
 const getKey=()=>{try{return localStorage.getItem('gkey')}catch(e){return null}};
 async function whereAmI(id){
   try{
-    const me=await where();
-    const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=${sel.value}&lat=${me.latitude}&lon=${me.longitude}`);
-    if(id===job)say(r.display_name.split(',').slice(0,3).join(','));
+    const t=await hereText(await where());
+    if(id===job)say(t||tx(8));
   }catch(e){if(id===job)say(why(e,tx(8)))}
 }
 function photo(){
