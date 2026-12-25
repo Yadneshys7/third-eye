@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Third Eye - voice guide</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh;padding:12px;gap:12px}
+h1{margin:0;font-size:1.5rem;text-align:center;color:#ffd600}
+select,button{width:100%;font-size:1.3rem;padding:16px;border-radius:14px;border:0}
+video{width:100%;max-height:40dvh;object-fit:contain;border-radius:14px;background:#111}
+#go{flex:1;min-height:160px;font-size:2rem;font-weight:700;background:#ffd600;color:#000}
+#ask{min-height:120px;background:#2979ff;color:#fff;font-weight:700}
+#go,#ask{display:none}
+#pad{position:fixed;inset:0;width:100%;height:100%;background:transparent;border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#lang{position:relative;z-index:2}
+#status{font-size:1.6rem!important}
+#go.on{background:#d50000;color:#fff}
+#status{font-size:1.2rem;text-align:center;margin:0}
+small{color:#bbb;text-align:center}
+</style>
+</head>
+<body>
+<h1>Third Eye</h1>
+<select id="lang" aria-label="Choose language">
+<option value="en">English</option>
+<option value="hi">हिन्दी</option>
+<option value="te">తెలుగు</option>
+<option value="ta">தமிழ்</option>
+<option value="kn">ಕನ್ನಡ</option>
+</select>
+<video id="cam" playsinline muted aria-hidden="true"></video>
+<p id="status" aria-live="polite">Tap anywhere to start</p>
+<button id="go">START</button>
+<button id="ask">🎤 WHERE TO GO?</button>
+<button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
+<small>Student prototype. It can miss things. Always use a cane or a helper.</small>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+const L = {
+ en:{code:'en-IN',left:'on your left',ahead:'ahead',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere and say a place name. Say stop to stop, or press and hold the screen.',stop:'Stopped',none:'I cannot recognise anything. Be careful.'},
+ hi:{code:'hi-IN',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें।',stop:'बंद हो गया',none:'मैं कुछ पहचान नहीं पा रहा। सावधान रहें।'},
+ te:{code:'te-IN',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి.',stop:'ఆపబడింది',none:'నేను ఏమీ గుర్తించలేకపోతున్నాను. జాగ్రత్త.'},
+ ta:{code:'ta-IN',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும்.',stop:'நிறுத்தப்பட்டது',none:'என்னால் எதையும் அடையாளம் காண முடியவில்லை. கவனமாக இருங்கள்.'},
+ kn:{code:'kn-IN',left:'ಎಡಭಾಗದಲ್ಲಿ',ahead:'ಮುಂದೆ',right:'ಬಲಭಾಗದಲ್ಲಿ',close:'ಎಚ್ಚರ, ತುಂಬಾ ಹತ್ತಿರ',start:'ಪ್ರಾರಂಭವಾಗಿದೆ. ಪರದೆ ಒತ್ತಿ ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ಪರದೆಯನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.',stop:'ನಿಲ್ಲಿಸಲಾಗಿದೆ',none:'ನನಗೆ ಏನನ್ನೂ ಗುರುತಿಸಲು ಆಗುತ್ತಿಲ್ಲ. ಎಚ್ಚರವಾಗಿರಿ.'}
+};
+// order: hi, te, ta, kn
+const N = {
+ 'person':['व्यक्ति','మనిషి','நபர்','ವ್ಯಕ್ತಿ'],
+ 'bicycle':['साइकिल','సైకిల్','மிதிவண்டி','ಸೈಕಲ್'],
+ 'car':['कार','కారు','கார்','ಕಾರು'],
+ 'motorcycle':['मोटरसाइकिल','మోటార్ సైకిల్','மோட்டார் சைக்கிள்','ಮೋಟಾರ್ ಸೈಕಲ್'],
+ 'bus':['बस','బస్సు','பேருந்து','ಬಸ್'],
+ 'truck':['ट्रक','లారీ','லாரி','ಲಾರಿ'],
+ 'dog':['कुत्ता','కుక్క','நாய்','ನಾಯಿ'],
+ 'cat':['बिल्ली','పిల్లి','பூனை','ಬೆಕ್ಕು'],
+ 'cow':['गाय','ఆవు','பசு','ಹಸು'],
+ 'chair':['कुर्सी','కుర్చీ','நாற்காலி','ಕುರ್ಚಿ'],
+ 'couch':['सोफ़ा','సోఫా','சோபா','ಸೋಫಾ'],
+ 'bed':['बिस्तर','మంచం','கட்டில்','ಹಾಸಿಗೆ'],
+ 'dining table':['मेज़','బల్ల','மேசை','ಮೇಜು'],
+ 'bench':['बेंच','బెంచీ','பெஞ்ச்','ಬೆಂಚು'],
+ 'bottle':['बोतल','సీసా','பாட்டில்','ಬಾಟಲಿ'],
+ 'cup':['कप','కప్పు','கோப்பை','ಕಪ್'],
+ 'cell phone':['फ़ोन','ఫోన్','தொலைபேசி','ಫೋನ್'],
+ 'laptop':['लैपटॉप','ల్యాప్‌టాప్','மடிக்கணினி','ಲ್ಯಾಪ್‌ಟಾಪ್'],
+ 'tv':['टीवी','టీవీ','தொலைக்காட்சி','ಟಿವಿ'],
+ 'book':['किताब','పుస్తకం','புத்தகம்','ಪುಸ್ತಕ'],
+ 'backpack':['बैग','బ్యాగు','பை','ಚೀಲ']
+};
+const IDX={hi:0,te:1,ta:2,kn:3};
+const $=id=>document.getElementById(id);
+const cam=$('cam'),go=$('go'),sel=$('lang'),statusEl=$('status');
+let model,stream,running=false,run=0,last='',lastAt=0,lock;
+
+function say(text,cut=true){
+  statusEl.textContent=text;
+  if(cut)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=L[sel.value].code;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(sel.value));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+sel.onchange=()=>{last='';say(sel.options[sel.selectedIndex].text)};
+
+function stop(msg){
+  running=false;run++;
+  stream?.getTracks().forEach(t=>t.stop());
+  lock?.release().catch(()=>{});
+  go.textContent='START';go.classList.remove('on');
+  say(msg);
+}
+
+const limit=(p,ms,msg)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(msg)),ms))]);
+
+async function start(){
+  running=true;const id=++run;
+  go.textContent='STOP';go.classList.add('on');
+  say('Step 1. Opening camera. Please press Allow.');
+  try{
+    if(!window.cocoSsd)throw new Error('AI files did not download. Check internet and reload');
+    if(!navigator.mediaDevices)throw new Error('Camera is blocked here. Open the https link in Chrome');
+    const cp=navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    cp.then(x=>{if(id!==run)x.getTracks().forEach(t=>t.stop())},()=>{});
+    const s=await limit(cp,20000,'Camera permission not given');
+    if(id!==run){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;cam.srcObject=s;await cam.play();
+    if(!model){say('Step 2. Camera is on. Downloading the AI, please wait.');
+      model=await limit(cocoSsd.load({base:'lite_mobilenet_v2'}),90000,'AI download is too slow');}
+    if(id!==run)return;
+    try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
+    say(L[sel.value].start);
+    lastAt=Date.now();
+    loop(id);
+  }catch(e){
+    listening=false;
+    if(id===run)stop('Problem: '+(e.name==='NotAllowedError'?'Camera permission is blocked':e.message)+'. Tap to try again.');
+  }
+}
+
+async function loop(id){
+  if(id!==run)return;
+  try{
+    const found=await model.detect(cam,5,0.55);
+    if(id!==run)return;
+    announce(found);
+  }catch(e){return stop('Something went wrong. Stopped.')}
+  setTimeout(()=>loop(id),600);
+}
+
+function announce(found){
+  const t=L[sel.value],now=Date.now(),W=cam.videoWidth,H=cam.videoHeight;
+  const items=found.filter(f=>N[f.class]).map(f=>{
+    const [x,y,w,h]=f.bbox,c=(x+w/2)/W,area=(w*h)/(W*H);
+    return {name:sel.value==='en'?f.class:N[f.class][IDX[sel.value]],
+      pos:c<0.33?'left':c>0.66?'right':'ahead',close:area>0.35,area};
+  }).sort((a,b)=>b.area-a.area).slice(0,2);
+  if(speechSynthesis.speaking||listening)return;
+  if(!items.length){
+    if(now-lastAt>8000){lastAt=now;last='';say(t.none)}
+    return;
+  }
+  const key=items.map(i=>i.name+i.pos+i.close).join();
+  if(key===last&&now-lastAt<5000)return;
+  last=key;lastAt=now;
+  if(items.some(i=>i.close))navigator.vibrate?.([300,100,300]);
+  say(items.map(i=>(i.close?t.close+': ':'')+i.name+', '+t[i.pos]).join('. '));
+}
+
+
+// ---- voice destination + GPS walking directions (OpenStreetMap, free) ----
+// order: ask, found, tapStart, left, right, straight, metres, arrived, notFound, cancelled, roads
+const V={
+ en:['Say the name of the place','Found','Tap the screen again to start walking','turn left','turn right','go straight','metres','You are near your destination','Sorry, I could not find the way. Try again.','Directions cancelled','Ask for help before crossing any road.'],
+ hi:['जगह का नाम बोलिए','मिल गया','चलना शुरू करने के लिए स्क्रीन फिर दबाएँ','बाएँ मुड़ें','दाएँ मुड़ें','सीधे चलें','मीटर','आप मंज़िल के पास हैं','रास्ता नहीं मिला। फिर कोशिश करें।','रास्ता बताना बंद किया','सड़क पार करने से पहले मदद लें।'],
+ te:['స్థలం పేరు చెప్పండి','దొరికింది','నడక ప్రారంభించడానికి స్క్రీన్ మళ్ళీ నొక్కండి','ఎడమకు తిరగండి','కుడికి తిరగండి','నేరుగా వెళ్ళండి','మీటర్లు','మీరు గమ్యానికి దగ్గరలో ఉన్నారు','దారి దొరకలేదు. మళ్ళీ ప్రయత్నించండి.','దారి చెప్పడం ఆపాను','రోడ్డు దాటే ముందు సహాయం అడగండి.'],
+ ta:['இடத்தின் பெயரைச் சொல்லுங்கள்','கண்டுபிடித்தேன்','நடக்கத் தொடங்க திரையை மீண்டும் தொடவும்','இடதுபுறம் திரும்பவும்','வலதுபுறம் திரும்பவும்','நேராகச் செல்லவும்','மீட்டர்','நீங்கள் சேருமிடத்திற்கு அருகில் இருக்கிறீர்கள்','வழி கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.','வழிகாட்டல் நிறுத்தப்பட்டது','சாலையைக் கடக்கும் முன் உதவி கேளுங்கள்.'],
+ kn:['ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ','ಸಿಕ್ಕಿತು','ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಪರದೆಯನ್ನು ಮತ್ತೆ ಒತ್ತಿ','ಎಡಕ್ಕೆ ತಿರುಗಿ','ಬಲಕ್ಕೆ ತಿರುಗಿ','ನೇರವಾಗಿ ಹೋಗಿ','ಮೀಟರ್','ನೀವು ಗಮ್ಯಸ್ಥಾನದ ಹತ್ತಿರ ಇದ್ದೀರಿ','ದಾರಿ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.','ದಾರಿ ಹೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ','ರಸ್ತೆ ದಾಟುವ ಮೊದಲು ಸಹಾಯ ಕೇಳಿ.']
+};
+const ask=$('ask');
+let listening=false,pending=null,watch=null,steps=[],next=0,told=0,job=0;
+const tx=i=>V[sel.value][i];
+const metres=(a,b,c,d)=>{const r=Math.PI/180;return 6371000*Math.hypot((c-a)*r,(d-b)*r*Math.cos(a*r))};
+const where=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{enableHighAccuracy:true,timeout:15000}));
+const getJSON=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 1;return r.json()};
+
+function endNav(){
+  job++;if(watch!==null)navigator.geolocation.clearWatch(watch);
+  watch=null;pending=null;listening=false;ask.textContent='🎤 WHERE TO GO?';
+}
+function listen(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R)return say('Voice commands do not work in this browser. Please use Chrome.');
+  const id=++job,r=new R();let got=false;
+  r.lang=L[sel.value].code;listening=true;
+  say(tx(0));
+  r.onresult=e=>{got=true;command(e.results[0][0].transcript,id)};
+  r.onend=()=>{if(id===job){listening=false;if(!got)say(tx(8))}};
+  setTimeout(()=>{if(id===job)try{r.start()}catch(e){listening=false}},2200);
+}
+async function find(words,id){
+  const q=words.replace(/\b(hey|please|pls|i|want|need|to|go|take|me|get|the|safest|route|way|for|a)\b/gi,' ').replace(/\s+/g,' ').trim();
+  try{
+    const me=await where(),d=0.08;
+    const list=await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=10&bounded=1&viewbox=${me.longitude-d},${me.latitude+d},${me.longitude+d},${me.latitude-d}&q=${encodeURIComponent(q)}`);
+    if(id!==job)return;
+    const far=p=>metres(me.latitude,me.longitude,+p.lat,+p.lon);
+    list.sort((a,b)=>far(a)-far(b));
+    if(!list.length)return say(tx(8));
+    pending=list[0];ask.textContent='✅ START WALKING';
+    say(`${tx(1)}: ${pending.display_name.split(',').slice(0,2).join(',')}. ${Math.round(far(pending))} ${tx(6)}. ${tx(2)}`);
+  }catch(e){if(id===job)say(tx(8))}
+}
+async function guide(){
+  const dest=pending,id=++job;pending=null;ask.textContent='✖ CANCEL ROUTE';
+  try{
+    const me=await where();
+    const data=await getJSON(`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${me.longitude},${me.latitude};${dest.lon},${dest.lat}?steps=true&overview=false`);
+    if(id!==job)return;
+    steps=data.routes[0].legs[0].steps;next=1;told=0;
+    say(tx(10));
+    watch=navigator.geolocation.watchPosition(move,()=>{endNav();say(tx(8))},{enableHighAccuracy:true});
+  }catch(e){if(id===job){endNav();say(tx(8))}}
+}
+function move(p){
+  const s=steps[next];if(!s||listening)return;
+  const [lon,lat]=s.maneuver.location;
+  const d=metres(p.coords.latitude,p.coords.longitude,lat,lon);
+  const m=s.maneuver.modifier||'';
+  const turn=m.includes('left')?tx(3):m.includes('right')?tx(4):tx(5);
+  if(d<18){
+    if(s.maneuver.type==='arrive'){endNav();return say(tx(7),false)}
+    say(turn,false);next++;told=0;
+  }else if(Date.now()-told>15000){
+    told=Date.now();say(`${tx(5)}, ${Math.round(d)} ${tx(6)}`,false);
+  }
+}
+ask.onclick=()=>{
+  if(listening)return;
+  if(pending)return guide();
+  if(watch!==null){endNav();return say(tx(9))}
+  listen();
+};
+sel.addEventListener('change',endNav);
+
+go.onclick=()=>running?stop(L[sel.value].stop):start();
+
+// ---- hands-free control: whole screen is one button ----
+function quit(){endNav();if(running)stop(L[sel.value].stop)}
+function command(words,id){
+  const w=words.toLowerCase().trim();
+  if(/^(stop|बंद|रुको|ఆపు|ఆపండి|நிறுத்து|ನಿಲ್ಲಿಸು)/.test(w))return quit();
+  const langs={en:/english|इंग्लिश|ఇంగ్లీష్|ஆங்கிலம்|ಇಂಗ್ಲಿಷ್/,hi:/hindi|हिंदी|हिन्दी|హిందీ|ஹிந்தி|ಹಿಂದಿ/,te:/telugu|तेलुगु|తెలుగు|தெலுங்கு|ತೆಲುಗು/,ta:/tamil|तमिल|తమిళ|தமிழ்|ತಮಿಳು/,kn:/kannada|कन्नड़|కన్నడ|கன்னடம்|ಕನ್ನಡ/};
+  const hit=Object.keys(langs).find(k=>langs[k].test(w));
+  if(hit){sel.value=hit;endNav();save();last='';return say(L[hit].start)}
+  find(words,id);
+}
+const save=()=>{try{localStorage.setItem('lang',sel.value)}catch(e){}};
+let pref=navigator.language.slice(0,2);
+try{pref=localStorage.getItem('lang')||pref}catch(e){}
+if(L[pref])sel.value=pref;
+sel.addEventListener('change',save);
+
+const pad=$('pad');
+let timer,held=false;
+pad.onpointerdown=()=>{held=false;timer=setTimeout(()=>{held=true;navigator.vibrate?.(500);quit()},1500)};
+pad.onpointerup=pad.onpointerleave=pad.onpointercancel=()=>clearTimeout(timer);
+pad.oncontextmenu=e=>e.preventDefault();
+pad.onclick=()=>{
+  if(held){held=false;return}
+  navigator.vibrate?.(80);
+  if(!running)return start();
+  if(listening)return;
+  if(pending)return guide();
+  listen();
+};
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop(L[sel.value].stop)});
+</script>
+</body>
+</html>
