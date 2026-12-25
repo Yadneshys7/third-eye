@@ -35,10 +35,8 @@ small{color:#bbb;text-align:center}
 <button id="go">START</button>
 <button id="ask">🎤 WHERE TO GO?</button>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
-<small>Student prototype. It can miss things. Always use a cane or a helper.</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 3</small>
 
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script>
 const L = {
  en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere and say a place name. Say stop to stop, or press and hold the screen.',stop:'Stopped',none:'I cannot recognise anything. Be careful.'},
@@ -97,6 +95,17 @@ function stop(msg){
   say(msg);
 }
 
+async function loadAI(){
+  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest';
+  const mp=await import(base+'/vision_bundle.mjs');
+  const files=await mp.FilesetResolver.forVisionTasks(base+'/wasm');
+  const det=await mp.ObjectDetector.createFromOptions(files,{
+    baseOptions:{modelAssetPath:'https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite2/resolve/main/efficientdet_lite2_float16.tflite',delegate:'CPU'},
+    runningMode:'IMAGE',scoreThreshold:0.3,maxResults:10});
+  return {detect:async v=>det.detect(v).detections.map(d=>{const b=d.boundingBox;
+    return {class:d.categories[0].categoryName,bbox:[b.originX,b.originY,b.width,b.height]}})};
+}
+
 const limit=(p,ms,msg)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(msg)),ms))]);
 
 async function start(){
@@ -104,7 +113,6 @@ async function start(){
   go.textContent='STOP';go.classList.add('on');
   say('Step 1. Opening camera. Please press Allow.');
   try{
-    if(!window.cocoSsd)throw new Error('AI files did not download. Check internet and reload');
     if(!navigator.mediaDevices)throw new Error('Camera is blocked here. Open the https link in Chrome');
     const cp=navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
     cp.then(x=>{if(id!==run)x.getTracks().forEach(t=>t.stop())},()=>{});
@@ -112,7 +120,7 @@ async function start(){
     if(id!==run){s.getTracks().forEach(t=>t.stop());return}
     stream=s;cam.srcObject=s;await cam.play();
     if(!model){say('Step 2. Camera is on. Downloading the AI, please wait.');
-      model=await limit(cocoSsd.load({base:'mobilenet_v2'}),90000,'AI download is too slow');}
+      model=await limit(loadAI(),90000,'AI download is too slow');}
     if(id!==run)return;
     try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
     say(L[sel.value].start);
@@ -127,7 +135,7 @@ async function start(){
 async function loop(id){
   if(id!==run)return;
   try{
-    const found=await model.detect(cam,10,0.3);
+    const found=await model.detect(cam);
     if(id!==run)return;
     announce(found);
   }catch(e){return stop('Something went wrong. Stopped.')}
