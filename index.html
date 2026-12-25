@@ -16,6 +16,7 @@ video{width:100%;max-height:40dvh;object-fit:contain;border-radius:14px;backgrou
 #pad{position:fixed;inset:0;width:100%;height:100%;background:transparent;border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #lang{position:relative;z-index:2}
 #status{font-size:1.6rem!important}
+#key{position:relative;z-index:2;font-size:1rem;padding:10px;background:#333;color:#fff}
 #go.on{background:#d50000;color:#fff}
 #status{font-size:1.2rem;text-align:center;margin:0}
 small{color:#bbb;text-align:center}
@@ -35,11 +36,12 @@ small{color:#bbb;text-align:center}
 <button id="go">START</button>
 <button id="ask">🎤 WHERE TO GO?</button>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 4</small>
+<button id="key">Helper: add AI key</button>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 5</small>
 
 <script>
 const L = {
- en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere and say a place name. Say stop to stop, or press and hold the screen.',stop:'Stopped',none:'I cannot recognise anything. Be careful.'},
+ en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere, speak after the beep. Ask a question or say a place. Press and hold to stop.',stop:'Stopped',none:'I cannot recognise anything. Be careful.'},
  hi:{code:'hi-IN',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें।',stop:'बंद हो गया',none:'मैं कुछ पहचान नहीं पा रहा। सावधान रहें।'},
  te:{code:'te-IN',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి.',stop:'ఆపబడింది',none:'నేను ఏమీ గుర్తించలేకపోతున్నాను. జాగ్రత్త.'},
  ta:{code:'ta-IN',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும்.',stop:'நிறுத்தப்பட்டது',none:'என்னால் எதையும் அடையாளம் காண முடியவில்லை. கவனமாக இருங்கள்.'},
@@ -81,6 +83,7 @@ function say(text,cut=true){
   if(cut)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
   u.lang=L[sel.value].code;
+  u.rate=1.15;
   const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(sel.value));
   if(v)u.voice=v;
   speechSynthesis.speak(u);
@@ -182,27 +185,45 @@ function endNav(){
   job++;if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=null;pending=null;listening=false;ask.textContent='🎤 WHERE TO GO?';
 }
+// added strings, order: heard, tooFar, notHeard, wait, noAI, mic
+const X={
+ en:['I heard','That is too far to walk. Please take an auto or bus with help.','I did not hear you. Tap and speak after the beep.','Please wait','The AI is not available now.','Please allow the microphone.'],
+ hi:['मैंने सुना','यह पैदल जाने के लिए बहुत दूर है। किसी की मदद से ऑटो या बस लें।','सुनाई नहीं दिया। स्क्रीन दबाकर बीप के बाद बोलें।','रुकिए','AI अभी उपलब्ध नहीं है।','माइक्रोफ़ोन की अनुमति दें।'],
+ te:['నేను విన్నది','ఇది నడవడానికి చాలా దూరం. ఎవరి సహాయంతోనైనా ఆటో లేదా బస్సు ఎక్కండి.','వినబడలేదు. స్క్రీన్ నొక్కి బీప్ తర్వాత మాట్లాడండి.','కొంచెం ఆగండి','AI ఇప్పుడు అందుబాటులో లేదు.','మైక్రోఫోన్ అనుమతి ఇవ్వండి.'],
+ ta:['நான் கேட்டது','நடந்து செல்ல இது மிகவும் தூரம். ஒருவர் உதவியுடன் ஆட்டோ அல்லது பேருந்தில் செல்லுங்கள்.','கேட்கவில்லை. திரையைத் தொட்டு பீப் ஒலிக்குப் பிறகு பேசுங்கள்.','காத்திருங்கள்','AI இப்போது கிடைக்கவில்லை.','மைக்ரோஃபோன் அனுமதி கொடுங்கள்.'],
+ kn:['ನಾನು ಕೇಳಿದ್ದು','ನಡೆದು ಹೋಗಲು ಇದು ತುಂಬಾ ದೂರ. ಯಾರದಾದರೂ ಸಹಾಯದಿಂದ ಆಟೋ ಅಥವಾ ಬಸ್ ಹಿಡಿಯಿರಿ.','ಕೇಳಿಸಲಿಲ್ಲ. ಪರದೆ ಒತ್ತಿ ಬೀಪ್ ನಂತರ ಮಾತನಾಡಿ.','ಸ್ವಲ್ಪ ಇರಿ','AI ಈಗ ಲಭ್ಯವಿಲ್ಲ.','ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.']
+};
+const x=i=>X[sel.value][i];
+let audio;
+function beep(){
+  try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator();o.frequency.value=900;o.connect(audio.destination);o.start();o.stop(audio.currentTime+0.15)}catch(e){}
+}
 function listen(){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R)return say('Voice commands do not work in this browser. Please use Chrome.');
-  const id=++job,r=new R();let got=false;
+  const id=++job,r=new R();let got=false,err='';
   r.lang=L[sel.value].code;listening=true;
-  say(tx(0));
-  r.onresult=e=>{got=true;command(e.results[0][0].transcript,id)};
-  r.onend=()=>{if(id===job){listening=false;if(!got)say(tx(8))}};
-  setTimeout(()=>{if(id===job)try{r.start()}catch(e){listening=false}},2200);
+  speechSynthesis.cancel();statusEl.textContent='🎤 ...';
+  r.onstart=()=>{beep();navigator.vibrate?.(80)};
+  r.onresult=e=>{got=true;listening=false;command(e.results[0][0].transcript,id)};
+  r.onerror=e=>{err=e.error};
+  r.onend=()=>{if(id!==job||got)return;listening=false;say(err==='not-allowed'?x(5):x(2))};
+  try{r.start()}catch(e){listening=false;say(x(2))}
 }
 async function find(words,id){
-  const q=words.replace(/\b(hey|please|pls|i|want|need|to|go|take|me|get|the|safest|route|way|for|a)\b/gi,' ').replace(/\s+/g,' ').trim();
+  const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
+  say(`${x(0)} ${q}. ${x(3)}`);
   try{
-    const me=await where(),d=0.08;
-    const list=await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=10&bounded=1&viewbox=${me.longitude-d},${me.latitude+d},${me.longitude+d},${me.latitude-d}&q=${encodeURIComponent(q)}`);
+    const me=await where(),d=0.3;
+    const list=await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=10&viewbox=${me.longitude-d},${me.latitude+d},${me.longitude+d},${me.latitude-d}&q=${encodeURIComponent(q)}`);
     if(id!==job)return;
     const far=p=>metres(me.latitude,me.longitude,+p.lat,+p.lon);
     list.sort((a,b)=>far(a)-far(b));
-    if(!list.length)return say(tx(8));
+    if(!list.length)return say(`${x(0)} ${q}. ${tx(8)}`);
+    const name=list[0].display_name.split(',').slice(0,2).join(','),m=far(list[0]);
+    if(m>5000)return say(`${tx(1)}: ${name}. ${(m/1000).toFixed(1)} km. ${x(1)}`);
     pending=list[0];ask.textContent='✅ START WALKING';
-    say(`${tx(1)}: ${pending.display_name.split(',').slice(0,2).join(',')}. ${Math.round(far(pending))} ${tx(6)}. ${tx(2)}`);
+    say(`${tx(1)}: ${name}. ${Math.round(m)} ${tx(6)}. ${tx(2)}`);
   }catch(e){if(id===job)say(tx(8))}
 }
 async function guide(){
@@ -247,8 +268,50 @@ function command(words,id){
   const langs={en:/english|इंग्लिश|ఇంగ్లీష్|ஆங்கிலம்|ಇಂಗ್ಲಿಷ್/,hi:/hindi|हिंदी|हिन्दी|హిందీ|ஹிந்தி|ಹಿಂದಿ/,te:/telugu|तेलुगु|తెలుగు|தெலுங்கு|ತೆಲುಗು/,ta:/tamil|तमिल|తమిళ|தமிழ்|ತಮಿಳು/,kn:/kannada|कन्नड़|కన్నడ|கன்னடம்|ಕನ್ನಡ/};
   const hit=Object.keys(langs).find(k=>langs[k].test(w));
   if(hit){sel.value=hit;endNav();save();last='';return say(L[hit].start)}
+  if(/where am i|मैं कहाँ|मैं कहां|నేను ఎక్కడ|நான் எங்கே|ನಾನು ಎಲ್ಲಿ/.test(w))return whereAmI(id);
+  const key=getKey();
+  if(key)return askAI(words,id,key);
   find(words,id);
 }
+const getKey=()=>{try{return localStorage.getItem('gkey')}catch(e){return null}};
+async function whereAmI(id){
+  try{
+    const me=await where();
+    const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=${sel.value}&lat=${me.latitude}&lon=${me.longitude}`);
+    if(id===job)say(r.display_name.split(',').slice(0,3).join(','));
+  }catch(e){if(id===job)say(tx(8))}
+}
+function photo(){
+  if(!cam.videoWidth)return null;
+  const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*cam.videoHeight/cam.videoWidth);
+  c.getContext('2d').drawImage(cam,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.6).split(',')[1];
+}
+async function askAI(words,id,key){
+  say(x(3));
+  try{
+    const lang=sel.options[sel.selectedIndex].text,img=photo();
+    const prompt=`You are the voice assistant of a blind person. The photo, if attached, is from the phone on their chest. They said: "${words}". Reply with JSON {"go":"","answer":""}. If they want to travel to a place, or only named a place, put the place name in "go". Otherwise answer in ${lang} in at most 2 short sentences. Mention obstacles, steps or holes first. Never say a path or road is safe to walk or cross. Say when you are not sure.`;
+    const parts=[{text:prompt}];
+    if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
+    if(!r.ok)throw new Error(r.status);
+    const out=JSON.parse((await r.json()).candidates[0].content.parts.map(p=>p.text||'').join(''));
+    if(id!==job)return;
+    if(out.go)return find(out.go,id);
+    say(out.answer);
+  }catch(e){
+    if(id!==job)return;
+    if(words.split(' ').length<=2||/\b(go|take me|navigate)\b/i.test(words))return find(words,id);
+    say(x(4));
+  }
+}
+$('key').onclick=()=>{
+  const k=prompt('Helper: paste the Gemini API key. It is saved only on this phone.');
+  if(k===null)return;
+  try{localStorage.setItem('gkey',k.trim())}catch(e){}
+  say(k.trim()?'AI key saved':'AI key removed');
+};
 const save=()=>{try{localStorage.setItem('lang',sel.value)}catch(e){}};
 let pref=navigator.language.slice(0,2);
 try{pref=localStorage.getItem('lang')||pref}catch(e){}
