@@ -37,7 +37,7 @@ small{color:#bbb;text-align:center}
 <button id="ask">🎤 WHERE TO GO?</button>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 7</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 9</small>
 
 <script>
 const L = {
@@ -195,6 +195,17 @@ const X={
  kn:['ನಾನು ಕೇಳಿದ್ದು','ನಡೆದು ಹೋಗಲು ಇದು ತುಂಬಾ ದೂರ. ಯಾರದಾದರೂ ಸಹಾಯದಿಂದ ಆಟೋ ಅಥವಾ ಬಸ್ ಹಿಡಿಯಿರಿ.','ಕೇಳಿಸಲಿಲ್ಲ. ಪರದೆ ಒತ್ತಿ ಬೀಪ್ ನಂತರ ಮಾತನಾಡಿ.','ಸ್ವಲ್ಪ ಇರಿ','AI ಈಗ ಲಭ್ಯವಿಲ್ಲ.','ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.','ನೀವು ಇರುವ ಸ್ಥಳ','GPS ದುರ್ಬಲವಾಗಿದೆ, ಇದು ತಪ್ಪಾಗಿರಬಹುದು. ತೆರೆದ ಜಾಗಕ್ಕೆ ಹೋಗಿ.']
 };
 const x=i=>X[sel.value][i];
+const turnText=m=>(m||'').includes('left')?tx(3):(m||'').includes('right')?tx(4):tx(5);
+// reads the first few turns from here to the destination
+async function routeText(me,dest,mode){
+  try{
+    const d=await getJSON(`https://routing.openstreetmap.de/routed-${mode}/route/v1/driving/${me.longitude},${me.latitude};${dest.lon},${dest.lat}?steps=true&overview=false`);
+    const r=d.routes[0],st=r.legs[0].steps,parts=[];
+    for(let k=1;k<st.length-1&&parts.length<5;k++)parts.push(`${Math.round(st[k-1].distance)} ${tx(6)}, ${turnText(st[k].maneuver.modifier)} ${st[k].name||''}`);
+    if(!parts.length)parts.push(`${tx(5)}, ${Math.round(r.distance)} ${tx(6)}`);
+    return `${Math.round(r.distance)} ${tx(6)}. ${parts.join('. ')}. `;
+  }catch(e){return ''}
+}
 async function hereText(me){
   let t='';
   try{const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=${sel.value}&lat=${me.latitude}&lon=${me.longitude}`);
@@ -244,9 +255,12 @@ async function find(words,id){
     list.sort((a,b)=>far(a)-far(b));
     if(!list.length)return say(`${x(0)} ${q}. ${tx(8)}`);
     const name=list[0].display_name.split(',').slice(0,2).join(','),m=far(list[0]);
-    if(m>5000)return say(`${here}${tx(1)}: ${name}. ${(m/1000).toFixed(1)} km. ${x(1)}`);
+    const far5=m>5000,route=await routeText(me,list[0],far5?'car':'foot');
+    if(id!==job)return;
+    const head=`${here}${tx(1)}: ${name}. ${route||Math.round(m)+' '+tx(6)+'. '}`;
+    if(far5)return say(head+x(1));
     pending=list[0];ask.textContent='✅ START WALKING';
-    say(`${here}${tx(1)}: ${name}. ${Math.round(m)} ${tx(6)}. ${tx(2)}`);
+    say(head+tx(2));
   }catch(e){if(id===job)say(why(e,tx(8)))}
 }
 async function guide(){
@@ -291,7 +305,7 @@ function command(words,id){
   const langs={en:/english|इंग्लिश|ఇంగ్లీష్|ஆங்கிலம்|ಇಂಗ್ಲಿಷ್/,hi:/hindi|हिंदी|हिन्दी|హిందీ|ஹிந்தி|ಹಿಂದಿ/,te:/telugu|तेलुगु|తెలుగు|தெலுங்கு|ತೆಲುಗು/,ta:/tamil|तमिल|తమిళ|தமிழ்|ತಮಿಳು/,kn:/kannada|कन्नड़|కన్నడ|கன்னடம்|ಕನ್ನಡ/};
   const hit=Object.keys(langs).find(k=>langs[k].test(w));
   if(hit){sel.value=hit;endNav();save();last='';return say(L[hit].start)}
-  if(/where am i|मैं कहाँ|मैं कहां|నేను ఎక్కడ|நான் எங்கே|ನಾನು ಎಲ್ಲಿ/.test(w))return whereAmI(id);
+  if(/where am i|where i am|(current|my) location|which (place|area) |लोकेशन|లొకేషన్|லொகேஷன்|இருப்பிடம்|ಲೊಕೇಶನ್|मैं कहाँ|मैं कहां|నేను ఎక్కడ|நான் எங்கே|ನಾನು ಎಲ್ಲಿ/.test(w))return whereAmI(id);
   const key=getKey();
   if(key)return askAI(words,id,key);
   find(words,id);
