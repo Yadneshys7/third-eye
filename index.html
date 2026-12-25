@@ -46,7 +46,7 @@ video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:c
 <div id="orb" aria-hidden="true"></div>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 10</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 11</small>
 
 <script>
 const L = {
@@ -197,7 +197,7 @@ const V={
  kn:['ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ','ಸಿಕ್ಕಿತು','ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಪರದೆಯನ್ನು ಮತ್ತೆ ಒತ್ತಿ','ಎಡಕ್ಕೆ ತಿರುಗಿ','ಬಲಕ್ಕೆ ತಿರುಗಿ','ನೇರವಾಗಿ ಹೋಗಿ','ಮೀಟರ್','ನೀವು ಗಮ್ಯಸ್ಥಾನದ ಹತ್ತಿರ ಇದ್ದೀರಿ','ದಾರಿ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.','ದಾರಿ ಹೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ','ರಸ್ತೆ ದಾಟುವ ಮೊದಲು ಸಹಾಯ ಕೇಳಿ.']
 };
 const ask=$('ask');
-let listening=false,pending=null,watch=null,steps=[],next=0,told=0,job=0;
+let goal=null,listening=false,pending=null,watch=null,steps=[],next=0,told=0,job=0;
 const tx=i=>V[sel.value][i];
 const metres=(a,b,c,d)=>{const r=Math.PI/180;return 6371000*Math.hypot((c-a)*r,(d-b)*r*Math.cos(a*r))};
 const where=()=>new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{enableHighAccuracy:true,timeout:15000}));
@@ -285,28 +285,56 @@ async function find(words,id){
   }catch(e){if(id===job)say(why(e,tx(8)))}
 }
 async function guide(){
-  const dest=pending,id=++job;pending=null;ask.textContent='✖ CANCEL ROUTE';
+  const dest=pending,id=++job;pending=null;goal=dest;warned=0;best=Infinity;ask.textContent='✖ CANCEL ROUTE';
   try{
     const me=await where();
     const data=await getJSON(`https://routing.openstreetmap.de/routed-foot/route/v1/driving/${me.longitude},${me.latitude};${dest.lon},${dest.lat}?steps=true&overview=false`);
     if(id!==job)return;
     steps=data.routes[0].legs[0].steps;next=1;told=0;
-    say(tx(10));
+    say(tx(10),false);
     watch=navigator.geolocation.watchPosition(move,e=>{endNav();say(why(e,tx(8)))},{enableHighAccuracy:true});
   }catch(e){if(id===job){endNav();say(why(e,tx(8)))}}
 }
+// walking guidance in steps. order: walk, then, now, left, right, behind, newWay, temp, rain, dry
+const G={
+ en:['Walk about {n} steps','then {t}','{t} now','Turn your body to the left','Turn your body to the right','Turn around','Finding a new way','Temperature {n} degrees','It is raining','No rain right now'],
+ hi:['लगभग {n} कदम चलें','फिर {t}','अब {t}','अपना शरीर बाईं ओर घुमाएँ','अपना शरीर दाईं ओर घुमाएँ','पीछे मुड़ें','नया रास्ता ढूँढ रहा हूँ','तापमान {n} डिग्री','बारिश हो रही है','अभी बारिश नहीं है'],
+ te:['సుమారు {n} అడుగులు నడవండి','తర్వాత {t}','ఇప్పుడు {t}','మీ శరీరాన్ని ఎడమ వైపు తిప్పండి','మీ శరీరాన్ని కుడి వైపు తిప్పండి','వెనక్కి తిరగండి','కొత్త దారి వెతుకుతున్నాను','ఉష్ణోగ్రత {n} డిగ్రీలు','వర్షం పడుతోంది','ఇప్పుడు వర్షం లేదు'],
+ ta:['சுமார் {n} அடிகள் நடக்கவும்','பிறகு {t}','இப்போது {t}','உடலை இடதுபுறம் திருப்புங்கள்','உடலை வலதுபுறம் திருப்புங்கள்','பின்னால் திரும்புங்கள்','புதிய வழி தேடுகிறேன்','வெப்பநிலை {n} டிகிரி','மழை பெய்கிறது','இப்போது மழை இல்லை'],
+ kn:['ಸುಮಾರು {n} ಹೆಜ್ಜೆ ನಡೆಯಿರಿ','ನಂತರ {t}','ಈಗ {t}','ನಿಮ್ಮ ದೇಹವನ್ನು ಎಡಕ್ಕೆ ತಿರುಗಿಸಿ','ನಿಮ್ಮ ದೇಹವನ್ನು ಬಲಕ್ಕೆ ತಿರುಗಿಸಿ','ಹಿಂದಕ್ಕೆ ತಿರುಗಿ','ಹೊಸ ದಾರಿ ಹುಡುಕುತ್ತಿದ್ದೇನೆ','ತಾಪಮಾನ {n} ಡಿಗ್ರಿ','ಮಳೆ ಬರುತ್ತಿದೆ','ಈಗ ಮಳೆ ಇಲ್ಲ']
+};
+const g=(i,v)=>G[sel.value][i].replace('{n}',v).replace('{t}',v);
+// compass direction the back camera is facing
+let heading=null;
+addEventListener('deviceorientationabsolute',e=>{
+  if(e.alpha===null)return;
+  const r=Math.PI/180,a=e.alpha*r,b=e.beta*r,c=e.gamma*r;
+  const vx=-Math.cos(a)*Math.sin(c)-Math.sin(a)*Math.sin(b)*Math.cos(c),vy=-Math.sin(a)*Math.sin(c)+Math.cos(a)*Math.sin(b)*Math.cos(c);
+  heading=(Math.atan2(vx,vy)/r+360)%360;
+});
+let best=Infinity,warned=0;
 function move(p){
   const s=steps[next];if(!s||listening)return;
-  const [lon,lat]=s.maneuver.location;
-  const d=metres(p.coords.latitude,p.coords.longitude,lat,lon);
-  const m=s.maneuver.modifier||'';
-  const turn=m.includes('left')?tx(3):m.includes('right')?tx(4):tx(5);
-  if(d<18){
-    if(s.maneuver.type==='arrive'){endNav();return say(tx(7),false)}
-    say(turn,false);next++;told=0;
-  }else if(Date.now()-told>15000){
-    told=Date.now();say(`${tx(5)}, ${Math.round(d)} ${tx(6)}`,false);
+  const [lon,lat]=s.maneuver.location,me=p.coords;
+  const d=metres(me.latitude,me.longitude,lat,lon),n=Math.max(1,Math.round(d/0.7));
+  const arrive=s.maneuver.type==='arrive';
+  const turn=arrive?'':`${turnText(s.maneuver.modifier)} ${s.name||''}`.trim();
+  if(d<14){
+    if(arrive){endNav();return say(tx(7),false)}
+    say(g(2,turn),false);next++;told=0;best=Infinity;return;
   }
+  best=Math.min(best,d);
+  if(d>best+40&&me.accuracy<30){say(g(6),false);navigator.geolocation.clearWatch(watch);watch=null;pending=goal;return guide()}
+  const soon=d<30&&warned!==next;
+  if(!soon&&Date.now()-told<15000)return;
+  told=Date.now();if(soon)warned=next;
+  let face='';
+  if(heading!==null){
+    const r=Math.PI/180,brg=Math.atan2((lon-me.longitude)*Math.cos(lat*r),lat-me.latitude)/r;
+    const diff=((brg-heading)%360+540)%360-180;
+    if(Math.abs(diff)>135)face=g(5)+'. ';else if(diff>60)face=g(4)+'. ';else if(diff<-60)face=g(3)+'. ';
+  }
+  say(`${face}${g(0,n)}${turn?', '+g(1,turn):''}`,false);
 }
 ask.onclick=()=>{
   if(listening)return;
@@ -329,6 +357,8 @@ function command(words,id){
   if(/where am i|where i am|(current|my) location|which (place|area) |लोकेशन|లొకేషన్|லொகேஷன்|இருப்பிடம்|ಲೊಕೇಶನ್|मैं कहाँ|मैं कहां|నేను ఎక్కడ|நான் எங்கே|ನಾನು ಎಲ್ಲಿ/.test(w))return whereAmI(id);
   const key=getKey();
   if(key)return askAI(words,id,key);
+  if(WEATHER.test(w))return weather().then(t=>{if(id===job)say(t||tx(8))});
+  if(/what.*time|time now|समय|సమయం|நேரம்|ಸಮಯ/.test(w))return say(new Date().toLocaleTimeString(L[sel.value].code,{hour:'numeric',minute:'2-digit'}));
   find(words,id);
 }
 const getKey=()=>{try{return localStorage.getItem('gkey')}catch(e){return null}};
@@ -344,11 +374,21 @@ function photo(){
   c.getContext('2d').drawImage(cam,0,0,c.width,c.height);
   return c.toDataURL('image/jpeg',0.6).split(',')[1];
 }
+const WEATHER=/weather|rain|temperature|\bhot\b|\bcold\b|मौसम|बारिश|వాతావరణం|వర్షం|வானிலை|மழை|ಹವಾಮಾನ|ಮಳೆ/;
+async function weather(){
+  try{
+    const me=await where();
+    const c=(await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${me.latitude}&longitude=${me.longitude}&current=temperature_2m,precipitation`)).current;
+    return `${g(7,Math.round(c.temperature_2m))}. ${g(c.precipitation>0?8:9)}.`;
+  }catch(e){return ''}
+}
+let chat=[];
 async function askAI(words,id,key){
   say(x(3));
   try{
     const lang=sel.options[sel.selectedIndex].text,img=photo();
-    const prompt=`You are the voice assistant of a blind person. The photo, if attached, is from the phone on their chest. They said: "${words}". Reply with JSON {"go":"","answer":""}. If they want to travel to a place, or only named a place, put the place name in "go". Otherwise answer in ${lang} in at most 2 short sentences. Mention obstacles, steps or holes first. Never say a path or road is safe to walk or cross. Say when you are not sure.`;
+    const now=WEATHER.test(words.toLowerCase())?await weather():'';
+    const prompt=`You are a warm, friendly companion and guide for a blind person. Chat naturally like a kind friend: answer questions, make small talk, tell a short story or joke if asked, and sometimes ask a gentle follow-up question. The photo, if attached, is from the phone on their chest. Time now: ${new Date().toLocaleString('en-IN')}. ${now?'Live weather: '+now:''} Earlier chat: ${JSON.stringify(chat)}. They now said: "${words}". Reply with JSON {"go":"","answer":""}. Put a place name in "go" only if they want to travel there or only named a place. Otherwise answer in ${lang}, in at most 3 short sentences. Mention what is in the photo only if they ask or if there is a danger ahead. Never say a path or road is safe to walk or cross. Do not invent facts; say when you are not sure.`;
     const parts=[{text:prompt}];
     if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});
     const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
@@ -356,6 +396,7 @@ async function askAI(words,id,key){
     const out=JSON.parse((await r.json()).candidates[0].content.parts.map(p=>p.text||'').join(''));
     if(id!==job)return;
     if(out.go)return find(out.go,id);
+    chat.push({user:words,you:out.answer});chat=chat.slice(-6);
     say(out.answer);
   }catch(e){
     if(id!==job)return;
