@@ -23,10 +23,10 @@ small{color:#bbb;text-align:center}
 h1{position:fixed;top:14px;left:0;right:0;z-index:0}
 #lang,small{display:none}
 video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;opacity:.3;z-index:-1}
-#orb{position:fixed;top:42%;left:50%;width:58vmin;height:58vmin;margin:-29vmin 0 0 -29vmin;border-radius:50%;pointer-events:none;--c:#ffd600;background:radial-gradient(circle at 35% 35%,#fff,var(--c) 45%,transparent 72%);box-shadow:0 0 70px var(--c);animation:pulse 2.4s ease-in-out infinite}
+#orb{z-index:-1;opacity:.6;position:fixed;top:42%;left:50%;width:58vmin;height:58vmin;margin:-29vmin 0 0 -29vmin;border-radius:50%;pointer-events:none;--c:#ffd600;background:radial-gradient(circle at 35% 35%,#fff,var(--c) 45%,transparent 72%);box-shadow:0 0 70px var(--c);animation:pulse 2.4s ease-in-out infinite}
 #orb.on{--c:#00e676}#orb.hear{--c:#2979ff;animation-duration:.6s}#orb.danger{--c:#ff1744;animation-duration:.4s}
 @keyframes pulse{50%{transform:scale(1.12)}}
-#status{position:fixed;left:16px;right:16px;bottom:70px;text-shadow:0 2px 8px #000}
+#status{font-size:1.4rem!important;position:fixed;left:16px;right:16px;bottom:70px;text-shadow:0 2px 8px #000}
 #key{position:fixed!important;bottom:10px;right:10px;width:auto!important;opacity:.6}
 </style>
 </head>
@@ -46,7 +46,7 @@ video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:c
 <div id="orb" aria-hidden="true"></div>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 11</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 12</small>
 
 <script>
 const L = {
@@ -263,25 +263,29 @@ function listen(){
   r.onend=()=>{if(id!==job||got)return;listening=false;say(err==='not-allowed'?x(5):x(2))};
   try{r.start()}catch(e){listening=false;say(x(2))}
 }
+// short destination messages: [too far, near]
+const SHORT={
+ en:['{p} is {n} kilometres away. That is too far to walk. Take an auto, or say bus stop.','{p} is about {n} steps away. Tap once to start walking.'],
+ hi:['{p} {n} किलोमीटर दूर है। पैदल जाने के लिए बहुत दूर है। ऑटो लें, या बस स्टॉप बोलें।','{p} लगभग {n} कदम दूर है। चलना शुरू करने के लिए एक बार दबाएँ।'],
+ te:['{p} {n} కిలోమీటర్ల దూరంలో ఉంది. నడవడానికి చాలా దూరం. ఆటో ఎక్కండి, లేదా బస్ స్టాప్ అని చెప్పండి.','{p} సుమారు {n} అడుగుల దూరంలో ఉంది. నడక ప్రారంభించడానికి ఒకసారి నొక్కండి.'],
+ ta:['{p} {n} கிலோமீட்டர் தூரத்தில் உள்ளது. நடந்து செல்ல மிகவும் தூரம். ஆட்டோவில் செல்லுங்கள், அல்லது பஸ் ஸ்டாப் என்று சொல்லுங்கள்.','{p} சுமார் {n} அடிகள் தூரத்தில் உள்ளது. நடக்கத் தொடங்க ஒருமுறை தொடவும்.'],
+ kn:['{p} {n} ಕಿಲೋಮೀಟರ್ ದೂರದಲ್ಲಿದೆ. ನಡೆದು ಹೋಗಲು ತುಂಬಾ ದೂರ. ಆಟೋ ಹಿಡಿಯಿರಿ, ಅಥವಾ ಬಸ್ ಸ್ಟಾಪ್ ಎಂದು ಹೇಳಿ.','{p} ಸುಮಾರು {n} ಹೆಜ್ಜೆ ದೂರದಲ್ಲಿದೆ. ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಒಮ್ಮೆ ಒತ್ತಿ.']
+};
 async function find(words,id){
-  const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
+  const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate|nearest|nearby)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
   say(`${x(0)} ${q}. ${x(3)}`);
   try{
     const me=await where(),d=0.3;
     const list=await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=10&viewbox=${me.longitude-d},${me.latitude+d},${me.longitude+d},${me.latitude-d}&q=${encodeURIComponent(q)}`);
     if(id!==job)return;
-    const here=await hereText(me);
-    if(id!==job)return;
     const far=p=>metres(me.latitude,me.longitude,+p.lat,+p.lon);
     list.sort((a,b)=>far(a)-far(b));
     if(!list.length)return say(`${x(0)} ${q}. ${tx(8)}`);
-    const name=list[0].display_name.split(',').slice(0,2).join(','),m=far(list[0]);
-    const far5=m>5000,route=await routeText(me,list[0],far5?'car':'foot');
-    if(id!==job)return;
-    const head=`${here}${tx(1)}: ${name}. ${route||Math.round(m)+' '+tx(6)+'. '}`;
-    if(far5)return say(head+x(1));
+    const name=list[0].display_name.split(',')[0],m=far(list[0]);
+    const msg=(i,n)=>SHORT[sel.value][i].replace('{p}',name).replace('{n}',n);
+    if(m>5000)return say(msg(0,Math.round(m/1000)));
     pending=list[0];ask.textContent='✅ START WALKING';
-    say(head+tx(2));
+    say(msg(1,Math.round(m/0.7)));
   }catch(e){if(id===job)say(why(e,tx(8)))}
 }
 async function guide(){
