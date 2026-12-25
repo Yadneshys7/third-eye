@@ -31,7 +31,7 @@ video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:c
 </style>
 </head>
 <body>
-<h1>Third Eye</h1>
+<h1>Third Eye v14</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -46,7 +46,7 @@ video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:c
 <div id="orb" aria-hidden="true"></div>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 12</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 14</small>
 
 <script>
 const L = {
@@ -272,11 +272,16 @@ const SHORT={
  kn:['{p} {n} ಕಿಲೋಮೀಟರ್ ದೂರದಲ್ಲಿದೆ. ನಡೆದು ಹೋಗಲು ತುಂಬಾ ದೂರ. ಆಟೋ ಹಿಡಿಯಿರಿ, ಅಥವಾ ಬಸ್ ಸ್ಟಾಪ್ ಎಂದು ಹೇಳಿ.','{p} ಸುಮಾರು {n} ಹೆಜ್ಜೆ ದೂರದಲ್ಲಿದೆ. ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಒಮ್ಮೆ ಒತ್ತಿ.']
 };
 async function find(words,id){
-  const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate|nearest|nearby)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
+  const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate|nearest|nearby|near|closest|close|around|my|home|house|here|from|some|an)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
   say(`${x(0)} ${q}. ${x(3)}`);
   try{
-    const me=await where(),d=0.3;
-    const list=await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=10&viewbox=${me.longitude-d},${me.latitude+d},${me.longitude+d},${me.latitude-d}&q=${encodeURIComponent(q)}`);
+    const me=await where();
+    let list=[];
+    const names=[...new Set([q,q.replace(/\b(shop|store|outlet|restaurant)\b/gi,'').trim()||q])];
+    search: for(const d of [0.05,0.15,0.4])for(const n of names){
+      list=await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=20&bounded=1&viewbox=${me.longitude-d},${me.latitude+d},${me.longitude+d},${me.latitude-d}&q=${encodeURIComponent(n)}`);
+      if(list.length||id!==job)break search;
+    }
     if(id!==job)return;
     const far=p=>metres(me.latitude,me.longitude,+p.lat,+p.lon);
     list.sort((a,b)=>far(a)-far(b));
