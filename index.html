@@ -20,6 +20,14 @@ video{width:100%;max-height:40dvh;object-fit:contain;border-radius:14px;backgrou
 #go.on{background:#d50000;color:#fff}
 #status{font-size:1.2rem;text-align:center;margin:0}
 small{color:#bbb;text-align:center}
+h1{position:fixed;top:14px;left:0;right:0;z-index:0}
+#lang,small{display:none}
+video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;opacity:.3;z-index:-1}
+#orb{position:fixed;top:42%;left:50%;width:58vmin;height:58vmin;margin:-29vmin 0 0 -29vmin;border-radius:50%;pointer-events:none;--c:#ffd600;background:radial-gradient(circle at 35% 35%,#fff,var(--c) 45%,transparent 72%);box-shadow:0 0 70px var(--c);animation:pulse 2.4s ease-in-out infinite}
+#orb.on{--c:#00e676}#orb.hear{--c:#2979ff;animation-duration:.6s}#orb.danger{--c:#ff1744;animation-duration:.4s}
+@keyframes pulse{50%{transform:scale(1.12)}}
+#status{position:fixed;left:16px;right:16px;bottom:70px;text-shadow:0 2px 8px #000}
+#key{position:fixed!important;bottom:10px;right:10px;width:auto!important;opacity:.6}
 </style>
 </head>
 <body>
@@ -35,9 +43,10 @@ small{color:#bbb;text-align:center}
 <p id="status" aria-live="polite">Tap anywhere to start</p>
 <button id="go">START</button>
 <button id="ask">🎤 WHERE TO GO?</button>
+<div id="orb" aria-hidden="true"></div>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 9</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 10</small>
 
 <script>
 const L = {
@@ -146,25 +155,37 @@ async function loop(id){
   setTimeout(()=>loop(id),150);
 }
 
+let seen=[],sx={},zone={},spoken={key:'',at:0,close:false};
 function announce(found){
   const t=L[sel.value],now=Date.now(),W=cam.videoWidth,H=cam.videoHeight;
   const items=found.filter(f=>N[f.class]).map(f=>{
-    const [x,y,w,h]=f.bbox,c=(x+w/2)/W,area=(w*h)/(W*H);
-    return {name:sel.value==='en'?f.class:N[f.class][IDX[sel.value]],
-      pos:c<0.33?'left':c>0.66?'right':'ahead',close:area>0.35,area};
-  }).sort((a,b)=>b.area-a.area).slice(0,2);
-  if(speechSynthesis.speaking||listening)return;
-  if(!items.length){
-    if(now-lastAt>8000){lastAt=now;last='';say(t.none)}
+    const [x,y,w,h]=f.bbox;
+    return {cls:f.class,c:(x+w/2)/W,area:(w*h)/(W*H)};
+  });
+  seen.push(items.map(i=>i.cls));if(seen.length>5)seen.shift();
+  // only things seen in at least 3 of the last 5 pictures; biggest and most central first
+  const rank=i=>i.area*(i.c>0.3&&i.c<0.7?1.6:1);
+  const top=items.filter(i=>seen.filter(f=>f.includes(i.cls)).length>=3).sort((a,b)=>rank(b)-rank(a))[0];
+  if(listening)return;
+  if(!top){
+    if(!items.length&&now-spoken.at>10000&&!speechSynthesis.speaking){spoken={key:'',at:now,close:false};say(t.none)}
     return;
   }
-  const key=items.map(i=>i.name+i.pos+i.close).join();
-  if(key===last&&now-lastAt<5000)return;
-  last=key;lastAt=now;
-  if(items.some(i=>i.close))navigator.vibrate?.([300,100,300]);
-  say(items.map(i=>(i.close?t.close+': ':'')+i.name+', '+t[i.pos]).join('. '));
+  // smooth the direction so small hand movements do not flip left and right
+  const k=top.cls,c=sx[k]=k in sx?sx[k]*0.6+top.c*0.4:top.c;
+  let z=zone[k]||(c<0.3?'left':c>0.7?'right':'ahead');
+  if(c<0.23)z='left';else if(c>0.77)z='right';else if(c>0.37&&c<0.63)z='ahead';
+  zone[k]=z;
+  const close=top.area>0.35,key=k+z,urgent=close&&!spoken.close;
+  if(!urgent){
+    if(speechSynthesis.speaking)return;
+    if(now-spoken.at<(key===spoken.key?8000:3000))return;
+  }
+  spoken={key,at:now,close};
+  if(close)navigator.vibrate?.([300,100,300]);
+  const name=sel.value==='en'?k:N[k][IDX[sel.value]];
+  say((close?t.close+': ':'')+name+', '+t[z],urgent&&pending===null);
 }
-
 
 // ---- voice destination + GPS walking directions (OpenStreetMap, free) ----
 // order: ask, found, tapStart, left, right, straight, metres, arrived, notFound, cancelled, roads
@@ -368,6 +389,7 @@ pad.onclick=()=>{
   listen();
 };
 
+setInterval(()=>{$('orb').className=listening?'hear':!running?'':spoken.close&&Date.now()-spoken.at<3000?'danger':'on'},200);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop(L[sel.value].stop)});
 </script>
 </body>
