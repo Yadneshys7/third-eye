@@ -41,7 +41,7 @@ small{color:#bbb;text-align:center}
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
 <script>
 const L = {
- en:{code:'en-IN',left:'on your left',ahead:'ahead',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere and say a place name. Say stop to stop, or press and hold the screen.',stop:'Stopped',none:'I cannot recognise anything. Be careful.'},
+ en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere and say a place name. Say stop to stop, or press and hold the screen.',stop:'Stopped',none:'I cannot recognise anything. Be careful.'},
  hi:{code:'hi-IN',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें।',stop:'बंद हो गया',none:'मैं कुछ पहचान नहीं पा रहा। सावधान रहें।'},
  te:{code:'te-IN',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి.',stop:'ఆపబడింది',none:'నేను ఏమీ గుర్తించలేకపోతున్నాను. జాగ్రత్త.'},
  ta:{code:'ta-IN',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும்.',stop:'நிறுத்தப்பட்டது',none:'என்னால் எதையும் அடையாளம் காண முடியவில்லை. கவனமாக இருங்கள்.'},
@@ -69,7 +69,9 @@ const N = {
  'laptop':['लैपटॉप','ల్యాప్‌టాప్','மடிக்கணினி','ಲ್ಯಾಪ್‌ಟಾಪ್'],
  'tv':['टीवी','టీవీ','தொலைக்காட்சி','ಟಿವಿ'],
  'book':['किताब','పుస్తకం','புத்தகம்','ಪುಸ್ತಕ'],
- 'backpack':['बैग','బ్యాగు','பை','ಚೀಲ']
+ 'backpack':['बैग','బ్యాగు','பை','ಚೀಲ'],
+ 'suitcase':['सूटकेस','సూట్‌కేస్','சூட்கேஸ்','ಸೂಟ್‌ಕೇಸ್'],
+ 'potted plant':['गमला','పూల కుండీ','பூந்தொட்டி','ಹೂಕುಂಡ']
 };
 const IDX={hi:0,te:1,ta:2,kn:3};
 const $=id=>document.getElementById(id);
@@ -110,7 +112,7 @@ async function start(){
     if(id!==run){s.getTracks().forEach(t=>t.stop());return}
     stream=s;cam.srcObject=s;await cam.play();
     if(!model){say('Step 2. Camera is on. Downloading the AI, please wait.');
-      model=await limit(cocoSsd.load({base:'lite_mobilenet_v2'}),90000,'AI download is too slow');}
+      model=await limit(cocoSsd.load({base:'mobilenet_v2'}),90000,'AI download is too slow');}
     if(id!==run)return;
     try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
     say(L[sel.value].start);
@@ -125,7 +127,7 @@ async function start(){
 async function loop(id){
   if(id!==run)return;
   try{
-    const found=await model.detect(cam,5,0.55);
+    const found=await model.detect(cam,10,0.3);
     if(id!==run)return;
     announce(found);
   }catch(e){return stop('Something went wrong. Stopped.')}
