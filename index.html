@@ -31,7 +31,7 @@ video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:c
 </style>
 </head>
 <body>
-<h1>Third Eye v14</h1>
+<h1>Third Eye v15</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -46,7 +46,7 @@ video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:c
 <div id="orb" aria-hidden="true"></div>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 14</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 15</small>
 
 <script>
 const L = {
@@ -271,22 +271,55 @@ const SHORT={
  ta:['{p} {n} கிலோமீட்டர் தூரத்தில் உள்ளது. நடந்து செல்ல மிகவும் தூரம். ஆட்டோவில் செல்லுங்கள், அல்லது பஸ் ஸ்டாப் என்று சொல்லுங்கள்.','{p} சுமார் {n} அடிகள் தூரத்தில் உள்ளது. நடக்கத் தொடங்க ஒருமுறை தொடவும்.'],
  kn:['{p} {n} ಕಿಲೋಮೀಟರ್ ದೂರದಲ್ಲಿದೆ. ನಡೆದು ಹೋಗಲು ತುಂಬಾ ದೂರ. ಆಟೋ ಹಿಡಿಯಿರಿ, ಅಥವಾ ಬಸ್ ಸ್ಟಾಪ್ ಎಂದು ಹೇಳಿ.','{p} ಸುಮಾರು {n} ಹೆಜ್ಜೆ ದೂರದಲ್ಲಿದೆ. ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಒಮ್ಮೆ ಒತ್ತಿ.']
 };
+// search only around the user's GPS position (OpenStreetMap "Overpass")
+const KINDS=[
+  [/bus ?stop/,['["highway"="bus_stop"]']],
+  [/metro/,['["station"="subway"]','["railway"="station"]']],
+  [/station/,['["railway"="station"]','["amenity"="bus_station"]']],
+  [/market/,['["amenity"="marketplace"]','["shop"~"supermarket|greengrocer|mall"]']],
+  [/medical|pharmacy|chemist/,['["amenity"="pharmacy"]','["shop"="chemist"]']],
+  [/hospital|clinic|doctor/,['["amenity"~"hospital|clinic|doctors"]']],
+  [/\batm\b/,['["amenity"="atm"]']],
+  [/toilet|washroom/,['["amenity"="toilets"]']],
+  [/restaurant|food|hotel/,['["amenity"~"restaurant|fast_food|cafe"]']],
+  [/^(shop|store|local shop)s?$/,['["shop"]']]
+];
+async function nearby(q,me){
+  const low=q.toLowerCase(),kind=KINDS.find(k=>k[0].test(low));
+  const word=low.replace(/\b(shop|store|outlet|restaurant|local)\b/g,'').replace(/[^\p{L}\p{M}\p{N} ]/gu,'').trim();
+  const filters=kind?kind[1]:word?[`["name"~"${word}",i]`,`["brand"~"${word}",i]`]:['["shop"]'];
+  for(const radius of [1500,5000,15000]){
+    const query=`[out:json][timeout:10];(${filters.map(f=>`nwr(around:${radius},${me.latitude},${me.longitude})${f};`).join('')});out center 60;`;
+    const data=await getJSON('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query));
+    if(data.elements.length)return data.elements.map(e=>{const t=e.tags||{};
+      return {lat:e.lat??e.center.lat,lon:e.lon??e.center.lon,display_name:[t['name:'+sel.value]||t.name||t.brand||q,t['addr:street']||t['addr:suburb']].filter(Boolean).join(', ')}});
+  }
+  return [];
+}
 async function find(words,id){
-  const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate|nearest|nearby|near|closest|close|around|my|home|house|here|from|some|an)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
+  const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate|nearest|nearby|near|closest|close|around|my|home|house|here|from|some|an|local)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
   say(`${x(0)} ${q}. ${x(3)}`);
   try{
     const me=await where();
     let list=[];
+    try{list=await nearby(q,me)}catch(e){}
+    if(!list.length&&id===job){
     const names=[...new Set([q,q.replace(/\b(shop|store|outlet|restaurant)\b/gi,'').trim()||q])];
     search: for(const d of [0.05,0.15,0.4])for(const n of names){
       list=await getJSON(`https://nominatim.openstreetmap.org/search?format=json&limit=20&bounded=1&viewbox=${me.longitude-d},${me.latitude+d},${me.longitude+d},${me.latitude-d}&q=${encodeURIComponent(n)}`);
       if(list.length||id!==job)break search;
     }
+    }
     if(id!==job)return;
     const far=p=>metres(me.latitude,me.longitude,+p.lat,+p.lon);
     list.sort((a,b)=>far(a)-far(b));
     if(!list.length)return say(`${x(0)} ${q}. ${tx(8)}`);
-    const name=list[0].display_name.split(',')[0],m=far(list[0]);
+    const m=far(list[0]);
+    let [name,area]=list[0].display_name.split(',');
+    if(!area)try{const r=await getJSON(`https://nominatim.openstreetmap.org/reverse?format=json&accept-language=${sel.value}&lat=${list[0].lat}&lon=${list[0].lon}`);
+      area=r.address.road||r.address.suburb||r.address.neighbourhood}catch(e){}
+    if(id!==job)return;
+    if(area)name+=', '+area.trim();
     const msg=(i,n)=>SHORT[sel.value][i].replace('{p}',name).replace('{n}',n);
     if(m>5000)return say(msg(0,Math.round(m/1000)));
     pending=list[0];ask.textContent='✅ START WALKING';
@@ -397,7 +430,7 @@ async function askAI(words,id,key){
   try{
     const lang=sel.options[sel.selectedIndex].text,img=photo();
     const now=WEATHER.test(words.toLowerCase())?await weather():'';
-    const prompt=`You are a warm, friendly companion and guide for a blind person. Chat naturally like a kind friend: answer questions, make small talk, tell a short story or joke if asked, and sometimes ask a gentle follow-up question. The photo, if attached, is from the phone on their chest. Time now: ${new Date().toLocaleString('en-IN')}. ${now?'Live weather: '+now:''} Earlier chat: ${JSON.stringify(chat)}. They now said: "${words}". Reply with JSON {"go":"","answer":""}. Put a place name in "go" only if they want to travel there or only named a place. Otherwise answer in ${lang}, in at most 3 short sentences. Mention what is in the photo only if they ask or if there is a danger ahead. Never say a path or road is safe to walk or cross. Do not invent facts; say when you are not sure.`;
+    const prompt=`You are a warm, friendly companion and guide for a blind person. Chat naturally like a kind friend: answer questions, make small talk, tell a short story or joke if asked, and sometimes ask a gentle follow-up question. The photo, if attached, is from the phone on their chest. Time now: ${new Date().toLocaleString('en-IN')}. ${now?'Live weather: '+now:''} Earlier chat: ${JSON.stringify(chat)}. They now said: "${words}". Reply with JSON {"go":"","answer":""}. Put a short place name in English, such as KFC, market or metro station, in "go" only if they want to travel there or only named a place. Otherwise answer in ${lang}, in at most 3 short sentences. Mention what is in the photo only if they ask or if there is a danger ahead. Never say a path or road is safe to walk or cross. Do not invent facts; say when you are not sure.`;
     const parts=[{text:prompt}];
     if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});
     const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json'}})});
