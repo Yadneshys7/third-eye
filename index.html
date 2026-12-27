@@ -37,7 +37,7 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 </style>
 </head>
 <body>
-<h1>Third Eye v18</h1>
+<h1>Third Eye v19</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -52,7 +52,7 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 <div id="orb" aria-hidden="true"></div>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 18</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 19</small>
 
 <script>
 const L = {
@@ -285,7 +285,7 @@ const SHORT={
 };
 // search only around the user's GPS position (OpenStreetMap "Overpass")
 const KINDS=[
-  [/bus ?stop/,['["highway"="bus_stop"]']],
+  [/bus ?(stop|stand)/,['["highway"="bus_stop"]']],
   [/metro/,['["station"="subway"]','["railway"="station"]']],
   [/station/,['["railway"="station"]','["amenity"="bus_station"]']],
   [/market/,['["amenity"="marketplace"]','["shop"~"supermarket|greengrocer|mall"]']],
@@ -310,7 +310,7 @@ async function nearby(q,me){
 }
 async function find(words,id){
   const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate|nearest|nearby|near|closest|close|around|my|home|house|here|from|some|an|local)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
-  say(`${x(0)} ${q}. ${x(3)}`);
+  say({en:`Searching for ${q} near your current location.`,hi:`आपके पास ${q} ढूँढ रहा हूँ।`,te:`మీ దగ్గర్లో ${q} వెతుకుతున్నాను.`,ta:`உங்கள் அருகில் ${q} தேடுகிறேன்.`,kn:`ನಿಮ್ಮ ಹತ್ತಿರ ${q} ಹುಡುಕುತ್ತಿದ್ದೇನೆ.`}[sel.value]);
   try{
     const me=await where();
     let list=[];
