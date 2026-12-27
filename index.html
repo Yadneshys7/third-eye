@@ -37,7 +37,7 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 </style>
 </head>
 <body>
-<h1>Third Eye v19</h1>
+<h1>Third Eye v20</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -52,7 +52,7 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 <div id="orb" aria-hidden="true"></div>
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 19</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 20</small>
 
 <script>
 const L = {
@@ -115,7 +115,7 @@ function stop(msg){
 }
 
 async function loadAI(){
-  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest';
+  const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
   const mp=await import(base+'/vision_bundle.mjs');
   const files=await mp.FilesetResolver.forVisionTasks(base+'/wasm');
   const det=await mp.ObjectDetector.createFromOptions(files,{
@@ -176,8 +176,8 @@ function announce(found){
   // only things seen in at least 3 of the last 5 pictures; biggest and most central first
   const rank=i=>i.area*(i.c>0.3&&i.c<0.7?1.6:1);
   const top=items.filter(i=>seen.filter(f=>f.includes(i.cls)).length>=2).sort((a,b)=>rank(b)-rank(a))[0];
-  if(listening)return;
   if(!top){
+    if(listening)return;
     if(!items.length&&now-spoken.at>10000&&!speechSynthesis.speaking){spoken={key:'',at:now,close:false};say(t.none)}
     return;
   }
@@ -188,13 +188,14 @@ function announce(found){
   zone[k]=z;
   const close=top.area>0.35,key=k+z,urgent=close&&!spoken.close;
   if(!urgent){
-    if(speechSynthesis.speaking)return;
+    if(listening||speechSynthesis.speaking)return;
     if(now-spoken.at<(key===spoken.key?8000:3000))return;
   }
+  if(urgent){dangerAt=now;if(listening){job++;listening=false;try{rec?.abort()}catch(e){}}}
   spoken={key,at:now,close};
   if(close)navigator.vibrate?.([300,100,300]);
   const name=sel.value==='en'?k:N[k][IDX[sel.value]];
-  say((close?t.close+': ':'')+name+', '+t[z],urgent&&pending===null);
+  say((close?t.close+': ':'')+name+', '+t[z],urgent);
 }
 
 // ---- voice destination + GPS walking directions (OpenStreetMap, free) ----
@@ -261,12 +262,12 @@ let audio;
 function beep(){
   try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator();o.frequency.value=900;o.connect(audio.destination);o.start();o.stop(audio.currentTime+0.15)}catch(e){}
 }
-let trip=null;
-const talk=text=>say(text,true,()=>{if(running&&!listening)listen(true)});
+let trip=null,rec=null,dangerAt=0;
+const talk=text=>say(text,true,()=>{if(running&&!listening&&Date.now()-dangerAt>5000)listen(true)});
 function listen(quiet){
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!R)return say('Voice commands do not work in this browser. Please use Chrome.');
-  const id=++job,r=new R();let got=false,err='';
+  const id=++job,r=new R();rec=r;let got=false,err='';
   r.lang=L[sel.value].code;listening=true;
   speechSynthesis.cancel();statusEl.textContent='🎤 ...';
   r.onstart=()=>{beep();navigator.vibrate?.(80)};
@@ -285,15 +286,15 @@ const SHORT={
 };
 // search only around the user's GPS position (OpenStreetMap "Overpass")
 const KINDS=[
-  [/bus ?(stop|stand)/,['["highway"="bus_stop"]']],
-  [/metro/,['["station"="subway"]','["railway"="station"]']],
-  [/station/,['["railway"="station"]','["amenity"="bus_station"]']],
-  [/market/,['["amenity"="marketplace"]','["shop"~"supermarket|greengrocer|mall"]']],
-  [/medical|pharmacy|chemist/,['["amenity"="pharmacy"]','["shop"="chemist"]']],
-  [/hospital|clinic|doctor/,['["amenity"~"hospital|clinic|doctors"]']],
-  [/\batm\b/,['["amenity"="atm"]']],
-  [/toilet|washroom/,['["amenity"="toilets"]']],
-  [/restaurant|food|hotel/,['["amenity"~"restaurant|fast_food|cafe"]']],
+  [/bus ?(stop|stand)|बस ?(स्टॉप|स्टैंड|अड्डा)|బస్ ?(స్టాప్|స్టాండ్)|(பஸ்|பேருந்து) ?(ஸ்டாப்|ஸ்டாண்ட்|நிறுத்தம்|நிலையம்)|ಬಸ್ ?(ಸ್ಟಾಪ್|ಸ್ಟ್ಯಾಂಡ್|ನಿಲ್ದಾಣ)/,['["highway"="bus_stop"]']],
+  [/metro|मेट्रो|మెట్రో|மெட்ரோ|ಮೆಟ್ರೋ/,['["station"="subway"]','["railway"="station"]']],
+  [/station|स्टेशन|స్టేషన్|(ரயில்|ரெயில்) ?நிலையம்|ஸ்டேஷன்|ನಿಲ್ದಾಣ|ಸ್ಟೇಷನ್/,['["railway"="station"]','["amenity"="bus_station"]']],
+  [/market|बाज़ार|बाजार|मार्केट|మార్కెట్|బజార్|சந்தை|மார்க்கெட்|ಮಾರುಕಟ್ಟೆ|ಮಾರ್ಕೆಟ್/,['["amenity"="marketplace"]','["shop"~"supermarket|greengrocer|mall"]']],
+  [/medical|pharmacy|chemist|मेडिकल|दवा|మెడికల్|మందుల|மருந்து|மெடிக்கல்|ಔಷಧ|ಮೆಡಿಕಲ್/,['["amenity"="pharmacy"]','["shop"="chemist"]']],
+  [/hospital|clinic|doctor|अस्पताल|हॉस्पिटल|डॉक्टर|ఆసుపత్రి|హాస్పిటల్|మருத்துவமனை|மருத்துவமனை|ஆஸ்பத்திரி|ಆಸ್ಪತ್ರೆ/,['["amenity"~"hospital|clinic|doctors"]']],
+  [/\batm\b|एटीएम|ఏటీఎం|ஏடிஎம்|ಎಟಿಎಂ/,['["amenity"="atm"]']],
+  [/toilet|washroom|शौचालय|टॉयलेट|టాయిలెట్|మరుగుదొడ్డి|கழிப்பறை|டாய்லெட்|ಶೌಚಾಲಯ|ಟಾಯ್ಲೆಟ್/,['["amenity"="toilets"]']],
+  [/restaurant|food|hotel|होटल|खाना|హోటల్|ஹோட்டல்|உணவகம்|ಹೋಟೆಲ್/,['["amenity"~"restaurant|fast_food|cafe"]']],
   [/^(shop|store|local shop)s?$/,['["shop"]']]
 ];
 async function nearby(q,me){
@@ -407,7 +408,8 @@ function command(words,id){
   const w=words.toLowerCase().trim();
   if(/^(stop|बंद|रुको|ఆపు|ఆపండి|நிறுத்து|ನಿಲ್ಲಿಸು)/.test(w))return quit();
   const langs={en:/english|इंग्लिश|ఇంగ్లీష్|ஆங்கிலம்|ಇಂಗ್ಲಿಷ್/,hi:/hindi|हिंदी|हिन्दी|హిందీ|ஹிந்தி|ಹಿಂದಿ/,te:/telugu|तेलुगु|తెలుగు|தெலுங்கு|ತೆಲುಗು/,ta:/tamil|तमिल|తమిళ|தமிழ்|ತಮಿಳು/,kn:/kannada|कन्नड़|కన్నడ|கன்னடம்|ಕನ್ನಡ/};
-  const hit=Object.keys(langs).find(k=>langs[k].test(w));
+  const said=w.replace(/[.?!,]/g,' ').split(/\s+/).filter(t=>t&&!/^(speak|talk|in|change|switch|to|language|please|में|बोलो|बोलिए|भाषा|మాట్లాడు|మాట్లాడండి|భాష|பேசு|பேசுங்கள்|மொழி|ಮಾತನಾಡಿ|ಭಾಷೆ)$/.test(t)).join(' ');
+  const hit=Object.keys(langs).find(k=>new RegExp('^(?:'+langs[k].source+')(?:లో|ில்|ல்|ದಲ್ಲಿ|ನಲ್ಲಿ)?$').test(said));
   if(hit){sel.value=hit;endNav();save();last='';return say(L[hit].start)}
   if(pending&&/^(yes|yeah|ok|okay|start|let's go|go|haan|हाँ|हां|అవును|ஆம்|ಹೌದು)\b|^(हाँ|हां|అవును|ஆம்|ಹೌದು)/.test(w))return guide();
   if(/^(no|cancel)\b|नहीं|వద్దు|வேண்டாம்|ಬೇಡ/.test(w)&&(pending||watch!==null)){endNav();trip=null;return say(tx(9))}
@@ -498,7 +500,7 @@ pad.onclick=()=>{
 };
 
 setInterval(()=>{$('orb').className=listening?'hear':!running?'':spoken.close&&Date.now()-spoken.at<3000?'danger':'on'},200);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)stop(L[sel.value].stop)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)quit()});
 </script>
 </body>
 </html>
