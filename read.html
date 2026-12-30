@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Read It For Me</title>
+<link rel="manifest" href="read.webmanifest">
+<meta name="theme-color" content="#000000">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif;height:100dvh;overflow:hidden}
@@ -49,20 +51,35 @@ async function start(){
   busy=true;
   try{
     cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
-    await cam.play();ready=true;say(L[lang].start);
+    await cam.play();ready=true;awake();say(L[lang].start);
   }catch(e){say(L[lang].cam)}
   busy=false;
+}
+const awake=()=>navigator.wakeLock?.request('screen').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){awake();cam.play().catch(()=>{})}});
+function dark(){
+  const c=document.createElement('canvas');c.width=c.height=32;
+  const g=c.getContext('2d');g.drawImage(cam,0,0,32,32);
+  const d=g.getImageData(0,0,32,32).data;let sum=0;
+  for(let i=0;i<d.length;i+=4)sum+=d[i]+d[i+1]+d[i+2];
+  return sum/(32*32*3)<60;
+}
+async function torch(on){
+  try{const tr=cam.srcObject.getVideoTracks()[0];if(!tr.getCapabilities?.().torch)return false;await tr.applyConstraints({advanced:[{torch:on}]});return true}catch(e){return false}
 }
 async function read(){
   const key=get('gkey');
   if(!key)return say(L[lang].nokey);
   if(!cam.videoWidth)return say(L[lang].fail);
   busy=true;beep();navigator.vibrate?.(150);
+  say(L[lang].wait);
+  const lit=dark()&&await torch(true);
+  if(lit)await new Promise(r=>setTimeout(r,900));
   const k=Math.min(1,1600/Math.max(cam.videoWidth,cam.videoHeight)),c=document.createElement('canvas');
   c.width=cam.videoWidth*k;c.height=cam.videoHeight*k;
   c.getContext('2d').drawImage(cam,0,0,c.width,c.height);
   const data=c.toDataURL('image/jpeg',0.85).split(',')[1];
-  say(L[lang].wait);
+  if(lit)torch(false);
   const prompt=`You read things aloud for a blind person. Answer only in ${L[lang].name}, in plain spoken sentences without symbols or markdown.
 - Indian or other banknote or coin: say its value first.
 - Medicine: name, strength and expiry date exactly as printed. Never give dosing advice.
@@ -70,7 +87,8 @@ async function read(){
 - No text: say what the object is and its colour.
 If it is blurry, cut off, too dark or too far, do not guess: tell them how to move the phone (closer, farther, left, right, up, down, or find more light). If any digit or word is uncertain, say so.`;
   try{
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data}}]}]})});
+    const send=()=>fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data}}]}]})});
+    const r=await send().catch(()=>send());
     if(!r.ok)throw r.status;
     last=(await r.json()).candidates[0].content.parts.map(p=>p.text||'').join('').replace(/[*#_`]/g,'').trim();
     if(!last)throw 0;
