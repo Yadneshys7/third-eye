@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read It For Me</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif;height:100dvh;overflow:hidden}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+h1{position:fixed;top:14px;left:0;right:0;margin:0;text-align:center;color:#ffd600;text-shadow:0 2px 10px #000}
+#status{position:fixed;left:12px;right:12px;bottom:70px;max-height:45dvh;overflow:auto;margin:0;padding:16px;border:3px solid #ffd600;border-radius:18px;background:#000d;font-size:1.4rem;text-align:center}
+#pad{position:fixed;inset:0;width:100%;background:transparent;border:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#key{display:none;position:fixed;bottom:10px;right:10px;z-index:2;padding:12px;border:0;border-radius:12px;background:#333;color:#fff}
+.helper #key{display:block}
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted aria-hidden="true"></video>
+<h1>Read It For Me</h1>
+<p id="status">Tap anywhere to start</p>
+<button id="pad" aria-label="Tap to read. Press and hold to repeat. Swipe to change language."></button>
+<button id="key">Helper: add AI key</button>
+<script>
+const L={
+ en:{code:'en-IN',name:'English',start:'Ready. Hold the item about one hand away from the camera, then tap. Press and hold to hear again. Swipe to change language.',wait:'Reading. Hold still.',nokey:'The AI key is missing. Ask a helper to add it.',fail:'Could not read. Check the internet and tap again.',busy:'The free limit is reached. Wait a minute and tap again.',cam:'Camera is blocked. Ask someone to allow the camera, then tap again.'},
+ hi:{code:'hi-IN',name:'Hindi',start:'तैयार। चीज़ को कैमरे से एक हाथ की दूरी पर रखें और स्क्रीन दबाएँ। दोबारा सुनने के लिए दबाकर रखें। भाषा बदलने के लिए स्वाइप करें।',wait:'पढ़ रहा हूँ। हिलाएँ नहीं।',nokey:'AI की नहीं है। किसी से जोड़ने को कहें।',fail:'पढ़ नहीं पाया। इंटरनेट देखें और फिर दबाएँ।',busy:'मुफ़्त सीमा पूरी हो गई। एक मिनट बाद दबाएँ।',cam:'कैमरा बंद है। किसी से अनुमति देने को कहें, फिर दबाएँ।'},
+ te:{code:'te-IN',name:'Telugu',start:'సిద్ధం. వస్తువును కెమెరాకు ఒక చేయి దూరంలో పట్టుకుని నొక్కండి. మళ్ళీ వినడానికి నొక్కి పట్టుకోండి. భాష మార్చడానికి స్వైప్ చేయండి.',wait:'చదువుతున్నాను. కదలకండి.',nokey:'AI కీ లేదు. ఎవరినైనా జోడించమని అడగండి.',fail:'చదవలేకపోయాను. ఇంటర్నెట్ చూసి మళ్ళీ నొక్కండి.',busy:'ఉచిత పరిమితి అయిపోయింది. ఒక నిమిషం తర్వాత నొక్కండి.',cam:'కెమెరా బ్లాక్ అయింది. అనుమతి ఇవ్వమని అడిగి మళ్ళీ నొక్కండి.'},
+ ta:{code:'ta-IN',name:'Tamil',start:'தயார். பொருளை கேமராவிலிருந்து ஒரு கை தூரத்தில் பிடித்து திரையைத் தொடவும். மீண்டும் கேட்க அழுத்திப் பிடிக்கவும். மொழி மாற்ற ஸ்வைப் செய்யவும்.',wait:'படிக்கிறேன். அசையாமல் பிடிக்கவும்.',nokey:'AI கீ இல்லை. ஒருவரிடம் சேர்க்கச் சொல்லுங்கள்.',fail:'படிக்க முடியவில்லை. இணையத்தைப் பார்த்து மீண்டும் தொடவும்.',busy:'இலவச வரம்பு முடிந்தது. ஒரு நிமிடம் கழித்து தொடவும்.',cam:'கேமரா தடுக்கப்பட்டுள்ளது. அனுமதி கொடுக்கச் சொல்லி மீண்டும் தொடவும்.'},
+ kn:{code:'kn-IN',name:'Kannada',start:'ಸಿದ್ಧ. ವಸ್ತುವನ್ನು ಕ್ಯಾಮೆರಾದಿಂದ ಒಂದು ಕೈ ದೂರದಲ್ಲಿ ಹಿಡಿದು ಒತ್ತಿ. ಮತ್ತೆ ಕೇಳಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ. ಭಾಷೆ ಬದಲಿಸಲು ಸ್ವೈಪ್ ಮಾಡಿ.',wait:'ಓದುತ್ತಿದ್ದೇನೆ. ಅಲುಗಾಡಿಸಬೇಡಿ.',nokey:'AI ಕೀ ಇಲ್ಲ. ಯಾರನ್ನಾದರೂ ಸೇರಿಸಲು ಕೇಳಿ.',fail:'ಓದಲು ಆಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ನೋಡಿ ಮತ್ತೆ ಒತ್ತಿ.',busy:'ಉಚಿತ ಮಿತಿ ಮುಗಿದಿದೆ. ಒಂದು ನಿಮಿಷದ ನಂತರ ಒತ್ತಿ.',cam:'ಕ್ಯಾಮೆರಾ ತಡೆಯಲಾಗಿದೆ. ಅನುಮತಿ ನೀಡಲು ಕೇಳಿ ಮತ್ತೆ ಒತ್ತಿ.'}
+};
+const $=id=>document.getElementById(id),cam=$('cam'),pad=$('pad');
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let lang=L[get('lang')]?get('lang'):'en',ready=false,busy=false,last='',audio;
+function say(text){
+  $('status').textContent=text;
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang=L[lang].code;
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(lang));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+function beep(){
+  try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator();o.frequency.value=900;o.connect(audio.destination);o.start();o.stop(audio.currentTime+0.12)}catch(e){}
+}
+async function start(){
+  busy=true;
+  try{
+    cam.srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+    await cam.play();ready=true;say(L[lang].start);
+  }catch(e){say(L[lang].cam)}
+  busy=false;
+}
+async function read(){
+  const key=get('gkey');
+  if(!key)return say(L[lang].nokey);
+  if(!cam.videoWidth)return say(L[lang].fail);
+  busy=true;beep();navigator.vibrate?.(150);
+  const k=Math.min(1,1600/Math.max(cam.videoWidth,cam.videoHeight)),c=document.createElement('canvas');
+  c.width=cam.videoWidth*k;c.height=cam.videoHeight*k;
+  c.getContext('2d').drawImage(cam,0,0,c.width,c.height);
+  const data=c.toDataURL('image/jpeg',0.85).split(',')[1];
+  say(L[lang].wait);
+  const prompt=`You read things aloud for a blind person. Answer only in ${L[lang].name}, in plain spoken sentences without symbols or markdown.
+- Indian or other banknote or coin: say its value first.
+- Medicine: name, strength and expiry date exactly as printed. Never give dosing advice.
+- Sign, bus board, packet, letter or screen: say what it is in a few words, then the important text. Keep long text short.
+- No text: say what the object is and its colour.
+If it is blurry, cut off, too dark or too far, do not guess: tell them how to move the phone (closer, farther, left, right, up, down, or find more light). If any digit or word is uncertain, say so.`;
+  try{
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/jpeg',data}}]}]})});
+    if(!r.ok)throw r.status;
+    last=(await r.json()).candidates[0].content.parts.map(p=>p.text||'').join('').replace(/[*#_`]/g,'').trim();
+    if(!last)throw 0;
+    beep();say(last);
+  }catch(e){say(e===429?L[lang].busy:L[lang].fail)}
+  busy=false;
+}
+let x=0,y=0,t=0;
+pad.onpointerdown=e=>{x=e.clientX;y=e.clientY;t=Date.now()};
+pad.onpointerup=e=>{
+  const dx=e.clientX-x,held=Date.now()-t>700;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(e.clientY-y)){
+    const keys=Object.keys(L);lang=keys[(keys.indexOf(lang)+(dx<0?1:4))%5];set('lang',lang);
+    return say(L[lang].start);
+  }
+  if(held)return say(last||L[lang].start);
+  navigator.vibrate?.(60);
+};
+pad.onclick=e=>{
+  if(Math.abs(e.clientX-x)>60||(t&&Date.now()-t>700))return;
+  if(busy)return;
+  ready?read():start();
+};
+pad.oncontextmenu=e=>e.preventDefault();
+if(/[?&]helper/.test(location.search))document.body.classList.add('helper');
+$('key').onclick=()=>{
+  const k=prompt('Helper: paste the Gemini API key. It is saved only on this phone.');
+  if(k!==null){set('gkey',k.trim());say(k.trim()?'AI key saved':'AI key removed')}
+};
+</script>
+</body>
+</html>
