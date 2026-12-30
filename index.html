@@ -38,7 +38,7 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 </style>
 </head>
 <body>
-<h1>Third Eye v23</h1>
+<h1>Third Eye v24</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -54,15 +54,15 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
 <button id="people">Helper: add contacts</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 23</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 24</small>
 
 <script>
 const L = {
- en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere, speak after the beep. Ask a question or say a place. Press and hold to stop.',stop:'Stopped',none:'No object detected. Move slowly and use your cane.'},
- hi:{code:'hi-IN',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें।',stop:'बंद हो गया',none:'कोई वस्तु नहीं दिखी। छड़ी के साथ धीरे चलें।'},
- te:{code:'te-IN',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి.',stop:'ఆపబడింది',none:'ఏ వస్తువూ కనిపించలేదు. కర్రతో నెమ్మదిగా నడవండి.'},
- ta:{code:'ta-IN',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும்.',stop:'நிறுத்தப்பட்டது',none:'எந்தப் பொருளும் தெரியவில்லை. கைத்தடியுடன் மெதுவாக நடக்கவும்.'},
- kn:{code:'kn-IN',left:'ಎಡಭಾಗದಲ್ಲಿ',ahead:'ಮುಂದೆ',right:'ಬಲಭಾಗದಲ್ಲಿ',close:'ಎಚ್ಚರ, ತುಂಬಾ ಹತ್ತಿರ',start:'ಪ್ರಾರಂಭವಾಗಿದೆ. ಪರದೆ ಒತ್ತಿ ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ಪರದೆಯನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.',stop:'ನಿಲ್ಲಿಸಲಾಗಿದೆ',none:'ಯಾವುದೇ ವಸ್ತು ಕಾಣಿಸಿಲ್ಲ. ಕೋಲಿನೊಂದಿಗೆ ನಿಧಾನವಾಗಿ ನಡೆಯಿರಿ.'}
+ en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere, speak after the beep. Ask a question or say a place. Press and hold to stop. Say help to hear everything I can do.',stop:'Stopped',none:'No object detected. Move slowly and use your cane.'},
+ hi:{code:'hi-IN',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें। सब सुविधाएँ सुनने के लिए मदद बोलें।',stop:'बंद हो गया',none:'कोई वस्तु नहीं दिखी। छड़ी के साथ धीरे चलें।'},
+ te:{code:'te-IN',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి. అన్నీ వినడానికి సహాయం అనండి.',stop:'ఆపబడింది',none:'ఏ వస్తువూ కనిపించలేదు. కర్రతో నెమ్మదిగా నడవండి.'},
+ ta:{code:'ta-IN',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும். அனைத்தையும் கேட்க உதவி என்று சொல்லுங்கள்.',stop:'நிறுத்தப்பட்டது',none:'எந்தப் பொருளும் தெரியவில்லை. கைத்தடியுடன் மெதுவாக நடக்கவும்.'},
+ kn:{code:'kn-IN',left:'ಎಡಭಾಗದಲ್ಲಿ',ahead:'ಮುಂದೆ',right:'ಬಲಭಾಗದಲ್ಲಿ',close:'ಎಚ್ಚರ, ತುಂಬಾ ಹತ್ತಿರ',start:'ಪ್ರಾರಂಭವಾಗಿದೆ. ಪರದೆ ಒತ್ತಿ ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ಪರದೆಯನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ. ಎಲ್ಲವನ್ನೂ ಕೇಳಲು ಸಹಾಯ ಎನ್ನಿ.',stop:'ನಿಲ್ಲಿಸಲಾಗಿದೆ',none:'ಯಾವುದೇ ವಸ್ತು ಕಾಣಿಸಿಲ್ಲ. ಕೋಲಿನೊಂದಿಗೆ ನಿಧಾನವಾಗಿ ನಡೆಯಿರಿ.'}
 };
 // order: hi, te, ta, kn
 const N = {
@@ -412,11 +412,11 @@ go.onclick=()=>running?stop(L[sel.value].stop):start();
 // ---- contacts, calling, emergency, songs, around, repeat, help ----
 // order: tapCall, noContact, saved, emergency, tapSong, nothing, help
 const F={
- en:['Tap the screen to call {n}.','I do not have that contact. Saved names are: {n}','No contacts saved. Ask a helper to add them.','Emergency. Tap the screen to call {n}.','Tap the screen to open the song on YouTube.','I do not see anything I know right now. Be careful.','You can say: call and a name. Emergency. What is around me. Repeat. Where am I. A place name. Play a song. Stop.'],
- hi:['{n} को कॉल करने के लिए स्क्रीन दबाएँ।','यह नाम सेव नहीं है। सेव नाम: {n}','कोई नंबर सेव नहीं है। किसी से जोड़ने को कहें।','आपातकाल। {n} को कॉल करने के लिए स्क्रीन दबाएँ।','यूट्यूब पर गाना खोलने के लिए स्क्रीन दबाएँ।','अभी कुछ पहचान में नहीं आ रहा। सावधान रहें।','आप बोल सकते हैं: नाम को कॉल करो। बचाओ। आसपास क्या है। दोबारा बोलो। मैं कहाँ हूँ। जगह का नाम। गाना चलाओ। बंद।'],
- te:['{n} కి కాల్ చేయడానికి స్క్రీన్ నొక్కండి.','ఆ పేరు సేవ్ చేయలేదు. సేవ్ చేసిన పేర్లు: {n}','నంబర్లు సేవ్ చేయలేదు. ఎవరినైనా జోడించమని అడగండి.','అత్యవసరం. {n} కి కాల్ చేయడానికి స్క్రీన్ నొక్కండి.','యూట్యూబ్‌లో పాట తెరవడానికి స్క్రీన్ నొక్కండి.','ప్రస్తుతం ఏమీ గుర్తించలేదు. జాగ్రత్త.','మీరు చెప్పవచ్చు: పేరు కి కాల్ చేయి. కాపాడండి. చుట్టూ ఏముంది. మళ్ళీ చెప్పు. నేను ఎక్కడ ఉన్నాను. స్థలం పేరు. పాట పెట్టు. ఆపు.'],
- ta:['{n} அழைக்க திரையைத் தொடவும்.','அந்தப் பெயர் சேமிக்கப்படவில்லை. சேமித்த பெயர்கள்: {n}','எண்கள் சேமிக்கப்படவில்லை. ஒருவரிடம் சேர்க்கச் சொல்லுங்கள்.','அவசரம். {n} அழைக்க திரையைத் தொடவும்.','யூடியூபில் பாடலைத் திறக்க திரையைத் தொடவும்.','இப்போது எதுவும் தெரியவில்லை. கவனமாக இருங்கள்.','நீங்கள் சொல்லலாம்: பெயருக்கு கால் செய். காப்பாற்றுங்கள். சுற்றி என்ன. மீண்டும் சொல். நான் எங்கே. இடத்தின் பெயர். பாட்டு போடு. நிறுத்து.'],
- kn:['{n} ಕರೆ ಮಾಡಲು ಪರದೆ ಒತ್ತಿ.','ಆ ಹೆಸರು ಸೇವ್ ಆಗಿಲ್ಲ. ಸೇವ್ ಆದ ಹೆಸರುಗಳು: {n}','ನಂಬರ್ ಸೇವ್ ಆಗಿಲ್ಲ. ಯಾರನ್ನಾದರೂ ಸೇರಿಸಲು ಕೇಳಿ.','ತುರ್ತು. {n} ಕರೆ ಮಾಡಲು ಪರದೆ ಒತ್ತಿ.','ಯೂಟ್ಯೂಬ್‌ನಲ್ಲಿ ಹಾಡು ತೆರೆಯಲು ಪರದೆ ಒತ್ತಿ.','ಈಗ ಏನೂ ಗುರುತಿಸಲಾಗಿಲ್ಲ. ಎಚ್ಚರ.','ನೀವು ಹೇಳಬಹುದು: ಹೆಸರಿಗೆ ಕಾಲ್ ಮಾಡು. ಕಾಪಾಡಿ. ಸುತ್ತ ಏನಿದೆ. ಮತ್ತೆ ಹೇಳು. ನಾನು ಎಲ್ಲಿದ್ದೇನೆ. ಸ್ಥಳದ ಹೆಸರು. ಹಾಡು ಹಾಕು. ನಿಲ್ಲಿಸು.']
+ en:['Tap the screen to call {n}.','I do not have that contact. Saved names are: {n}','No contacts saved. Ask a helper to add them.','Emergency. Tap the screen to call {n}.','Tap the screen to open the song on YouTube.','I do not see anything I know right now. Be careful.','You can say: save contact. Call and a name. Emergency. What is around me. Repeat. Where am I. A place name. Play a song. Stop.'],
+ hi:['{n} को कॉल करने के लिए स्क्रीन दबाएँ।','यह नाम सेव नहीं है। सेव नाम: {n}','कोई नंबर सेव नहीं है। किसी से जोड़ने को कहें।','आपातकाल। {n} को कॉल करने के लिए स्क्रीन दबाएँ।','यूट्यूब पर गाना खोलने के लिए स्क्रीन दबाएँ।','अभी कुछ पहचान में नहीं आ रहा। सावधान रहें।','आप बोल सकते हैं: नंबर सेव करो। नाम को कॉल करो। बचाओ। आसपास क्या है। दोबारा बोलो। मैं कहाँ हूँ। जगह का नाम। गाना चलाओ। बंद।'],
+ te:['{n} కి కాల్ చేయడానికి స్క్రీన్ నొక్కండి.','ఆ పేరు సేవ్ చేయలేదు. సేవ్ చేసిన పేర్లు: {n}','నంబర్లు సేవ్ చేయలేదు. ఎవరినైనా జోడించమని అడగండి.','అత్యవసరం. {n} కి కాల్ చేయడానికి స్క్రీన్ నొక్కండి.','యూట్యూబ్‌లో పాట తెరవడానికి స్క్రీన్ నొక్కండి.','ప్రస్తుతం ఏమీ గుర్తించలేదు. జాగ్రత్త.','మీరు చెప్పవచ్చు: నంబర్ సేవ్ చేయి. పేరు కి కాల్ చేయి. కాపాడండి. చుట్టూ ఏముంది. మళ్ళీ చెప్పు. నేను ఎక్కడ ఉన్నాను. స్థలం పేరు. పాట పెట్టు. ఆపు.'],
+ ta:['{n} அழைக்க திரையைத் தொடவும்.','அந்தப் பெயர் சேமிக்கப்படவில்லை. சேமித்த பெயர்கள்: {n}','எண்கள் சேமிக்கப்படவில்லை. ஒருவரிடம் சேர்க்கச் சொல்லுங்கள்.','அவசரம். {n} அழைக்க திரையைத் தொடவும்.','யூடியூபில் பாடலைத் திறக்க திரையைத் தொடவும்.','இப்போது எதுவும் தெரியவில்லை. கவனமாக இருங்கள்.','நீங்கள் சொல்லலாம்: எண் சேமி. பெயருக்கு கால் செய். காப்பாற்றுங்கள். சுற்றி என்ன. மீண்டும் சொல். நான் எங்கே. இடத்தின் பெயர். பாட்டு போடு. நிறுத்து.'],
+ kn:['{n} ಕರೆ ಮಾಡಲು ಪರದೆ ಒತ್ತಿ.','ಆ ಹೆಸರು ಸೇವ್ ಆಗಿಲ್ಲ. ಸೇವ್ ಆದ ಹೆಸರುಗಳು: {n}','ನಂಬರ್ ಸೇವ್ ಆಗಿಲ್ಲ. ಯಾರನ್ನಾದರೂ ಸೇರಿಸಲು ಕೇಳಿ.','ತುರ್ತು. {n} ಕರೆ ಮಾಡಲು ಪರದೆ ಒತ್ತಿ.','ಯೂಟ್ಯೂಬ್‌ನಲ್ಲಿ ಹಾಡು ತೆರೆಯಲು ಪರದೆ ಒತ್ತಿ.','ಈಗ ಏನೂ ಗುರುತಿಸಲಾಗಿಲ್ಲ. ಎಚ್ಚರ.','ನೀವು ಹೇಳಬಹುದು: ನಂಬರ್ ಸೇವ್ ಮಾಡು. ಹೆಸರಿಗೆ ಕಾಲ್ ಮಾಡು. ಕಾಪಾಡಿ. ಸುತ್ತ ಏನಿದೆ. ಮತ್ತೆ ಹೇಳು. ನಾನು ಎಲ್ಲಿದ್ದೇನೆ. ಸ್ಥಳದ ಹೆಸರು. ಹಾಡು ಹಾಕು. ನಿಲ್ಲಿಸು.']
 };
 const f=(i,n='')=>F[sel.value][i].replace('{n}',()=>n);
 const contacts=()=>{try{return JSON.parse(localStorage.getItem('contacts'))||[]}catch(e){return []}};
@@ -473,10 +473,42 @@ $('people').onclick=async()=>{
 };
 
 // ---- hands-free control: whole screen is one button ----
-function quit(){tapUrl=null;endNav();if(running)stop(L[sel.value].stop)}
+// ---- save a contact completely by voice: name, number, yes ----
+// order: askName, askNumber, confirm, saved, badNumber, cancelled
+const SV={
+ en:['Say the name of the person.','Now say the phone number.','{n}. Number {d}. Say yes to save, or no to cancel.','Saved. Now you can say: call {n}.','I did not get a full number. Say the number again.','Contact not saved.'],
+ hi:['व्यक्ति का नाम बोलिए।','अब फ़ोन नंबर बोलिए।','{n}. नंबर {d}. सेव करने के लिए हाँ, रद्द करने के लिए नहीं बोलें।','सेव हो गया। अब आप बोल सकते हैं: {n} को कॉल करो।','पूरा नंबर नहीं मिला। नंबर फिर बोलिए।','सेव नहीं किया।'],
+ te:['వ్యక్తి పేరు చెప్పండి.','ఇప్పుడు ఫోన్ నంబర్ చెప్పండి.','{n}. నంబర్ {d}. సేవ్ చేయడానికి అవును, వద్దంటే వద్దు అని చెప్పండి.','సేవ్ అయింది. ఇప్పుడు {n} కి కాల్ చేయి అని చెప్పవచ్చు.','పూర్తి నంబర్ రాలేదు. మళ్ళీ చెప్పండి.','సేవ్ చేయలేదు.'],
+ ta:['நபரின் பெயரைச் சொல்லுங்கள்.','இப்போது தொலைபேசி எண்ணைச் சொல்லுங்கள்.','{n}. எண் {d}. சேமிக்க ஆம், வேண்டாம் என்றால் வேண்டாம் என்று சொல்லுங்கள்.','சேமிக்கப்பட்டது. இப்போது {n}க்கு கால் செய் என்று சொல்லலாம்.','முழு எண் கிடைக்கவில்லை. மீண்டும் சொல்லுங்கள்.','சேமிக்கவில்லை.'],
+ kn:['ವ್ಯಕ್ತಿಯ ಹೆಸರು ಹೇಳಿ.','ಈಗ ಫೋನ್ ನಂಬರ್ ಹೇಳಿ.','{n}. ನಂಬರ್ {d}. ಸೇವ್ ಮಾಡಲು ಹೌದು, ಬೇಡವಾದರೆ ಬೇಡ ಎಂದು ಹೇಳಿ.','ಸೇವ್ ಆಯಿತು. ಈಗ {n} ಗೆ ಕಾಲ್ ಮಾಡು ಎಂದು ಹೇಳಬಹುದು.','ಪೂರ್ಣ ನಂಬರ್ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.','ಸೇವ್ ಮಾಡಲಿಲ್ಲ.']
+};
+let adding=null;
+const SAVE=/(save|add|new)\b.*\b(contact|number)|(नंबर|कॉन्टैक्ट|संपर्क).*(सेव|जोड़)|(నంబర్|కాంటాక్ట్).*(సేవ్|జోడించ)|(எண்|நம்பர்|காண்டாக்ட்).*(சேமி|சேர்|சேவ்)|(ನಂಬರ್|ಕಾಂಟ್ಯಾಕ್ಟ್).*(ಸೇವ್|ಸೇರಿಸ)/;
+function saveContact(w){
+  if(!adding&&!SAVE.test(w))return false;
+  const msg=(i,n='',d='')=>SV[sel.value][i].replace('{n}',()=>n).replace('{d}',()=>d);
+  if(!adding){adding={step:0};talk(msg(0));return true}
+  if(/^(cancel|no)\b|^(नहीं|వద్దు|வேண்டாம்|ಬೇಡ)/.test(w)){adding=null;say(msg(5));return true}
+  if(adding.step===0){adding={step:1,name:w.replace(/[.?!,]/g,'').trim()};talk(msg(1))}
+  else if(adding.step===1){
+    const words={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9};
+    const num=w.replace(/\b(double|triple) (\w+)/g,(m,t,d)=>Array(t==='double'?2:3).fill(d).join(' '))
+      .replace(/\b(zero|oh|one|two|three|four|five|six|seven|eight|nine)\b/g,d=>words[d]).replace(/[^+\d]/g,'');
+    if(num.replace('+','').length<10){talk(msg(4));return true}
+    adding={step:2,name:adding.name,num};talk(msg(2,adding.name,num.split('').join(' ')));
+  }else if(/^(yes|yeah|ok|okay|save|हाँ|हां|అవును|ஆம்|ಹೌದು)/.test(w)){
+    const list=contacts().filter(c=>!c.names.includes(adding.name));
+    list.push({names:[adding.name],tel:adding.num});
+    try{localStorage.setItem('contacts',JSON.stringify(list))}catch(e){}
+    say(msg(3,adding.name));adding=null;
+  }else talk(msg(2,adding.name,adding.num.split('').join(' ')));
+  return true;
+}
+function quit(){adding=null;tapUrl=null;endNav();if(running)stop(L[sel.value].stop)}
 function command(words,id){
   const w=words.toLowerCase().trim();
   if(/^(stop|बंद|रुको|ఆపు|ఆపండి|நிறுத்து|ನಿಲ್ಲಿಸು)/.test(w))return quit();
+  if(saveContact(w))return;
   const langs={en:/english|इंग्लिश|ఇంగ్లీష్|ஆங்கிலம்|ಇಂಗ್ಲಿಷ್/,hi:/hindi|हिंदी|हिन्दी|హిందీ|ஹிந்தி|ಹಿಂದಿ/,te:/telugu|तेलुगु|తెలుగు|தெலுங்கு|ತೆಲುಗು/,ta:/tamil|तमिल|తమిళ|தமிழ்|ತಮಿಳು/,kn:/kannada|कन्नड़|కన్నడ|கன்னடம்|ಕನ್ನಡ/};
   const said=w.replace(/[.?!,]/g,' ').split(/\s+/).filter(t=>t&&!/^(speak|talk|in|change|switch|to|language|please|में|बोलो|बोलिए|भाषा|మాట్లాడు|మాట్లాడండి|భాష|பேசு|பேசுங்கள்|மொழி|ಮಾತನಾಡಿ|ಭಾಷೆ)$/.test(t)).join(' ');
   const hit=Object.keys(langs).find(k=>new RegExp('^(?:'+langs[k].source+')(?:లో|ில்|ல்|ದಲ್ಲಿ|ನಲ್ಲಿ)?$').test(said));
