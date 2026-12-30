@@ -38,7 +38,7 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 </style>
 </head>
 <body>
-<h1>Third Eye v22</h1>
+<h1>Third Eye v23</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -54,15 +54,15 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
 <button id="people">Helper: add contacts</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 22</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 23</small>
 
 <script>
 const L = {
- en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere, speak after the beep. Ask a question or say a place. Press and hold to stop.',stop:'Stopped',none:'I cannot recognise anything. Be careful.'},
- hi:{code:'hi-IN',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें।',stop:'बंद हो गया',none:'मैं कुछ पहचान नहीं पा रहा। सावधान रहें।'},
- te:{code:'te-IN',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి.',stop:'ఆపబడింది',none:'నేను ఏమీ గుర్తించలేకపోతున్నాను. జాగ్రత్త.'},
- ta:{code:'ta-IN',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும்.',stop:'நிறுத்தப்பட்டது',none:'என்னால் எதையும் அடையாளம் காண முடியவில்லை. கவனமாக இருங்கள்.'},
- kn:{code:'kn-IN',left:'ಎಡಭಾಗದಲ್ಲಿ',ahead:'ಮುಂದೆ',right:'ಬಲಭಾಗದಲ್ಲಿ',close:'ಎಚ್ಚರ, ತುಂಬಾ ಹತ್ತಿರ',start:'ಪ್ರಾರಂಭವಾಗಿದೆ. ಪರದೆ ಒತ್ತಿ ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ಪರದೆಯನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.',stop:'ನಿಲ್ಲಿಸಲಾಗಿದೆ',none:'ನನಗೆ ಏನನ್ನೂ ಗುರುತಿಸಲು ಆಗುತ್ತಿಲ್ಲ. ಎಚ್ಚರವಾಗಿರಿ.'}
+ en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere, speak after the beep. Ask a question or say a place. Press and hold to stop.',stop:'Stopped',none:'No object detected. Move slowly and use your cane.'},
+ hi:{code:'hi-IN',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें।',stop:'बंद हो गया',none:'कोई वस्तु नहीं दिखी। छड़ी के साथ धीरे चलें।'},
+ te:{code:'te-IN',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి.',stop:'ఆపబడింది',none:'ఏ వస్తువూ కనిపించలేదు. కర్రతో నెమ్మదిగా నడవండి.'},
+ ta:{code:'ta-IN',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும்.',stop:'நிறுத்தப்பட்டது',none:'எந்தப் பொருளும் தெரியவில்லை. கைத்தடியுடன் மெதுவாக நடக்கவும்.'},
+ kn:{code:'kn-IN',left:'ಎಡಭಾಗದಲ್ಲಿ',ahead:'ಮುಂದೆ',right:'ಬಲಭಾಗದಲ್ಲಿ',close:'ಎಚ್ಚರ, ತುಂಬಾ ಹತ್ತಿರ',start:'ಪ್ರಾರಂಭವಾಗಿದೆ. ಪರದೆ ಒತ್ತಿ ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ಪರದೆಯನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.',stop:'ನಿಲ್ಲಿಸಲಾಗಿದೆ',none:'ಯಾವುದೇ ವಸ್ತು ಕಾಣಿಸಿಲ್ಲ. ಕೋಲಿನೊಂದಿಗೆ ನಿಧಾನವಾಗಿ ನಡೆಯಿರಿ.'}
 };
 // order: hi, te, ta, kn
 const N = {
@@ -123,10 +123,10 @@ async function loadAI(){
   const mp=await import(base+'/vision_bundle.mjs');
   const files=await mp.FilesetResolver.forVisionTasks(base+'/wasm');
   const det=await mp.ObjectDetector.createFromOptions(files,{
-    baseOptions:{modelAssetPath:'https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/resolve/main/efficientdet_lite0_float16.tflite',delegate:'CPU'},
-    runningMode:'IMAGE',scoreThreshold:0.3,maxResults:10});
+    baseOptions:{modelAssetPath:'https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite2/resolve/main/efficientdet_lite2_float16.tflite',delegate:'CPU'},
+    runningMode:'IMAGE',scoreThreshold:0.45,maxResults:10});
   return {detect:async v=>det.detect(v).detections.map(d=>{const b=d.boundingBox;
-    return {class:d.categories[0].categoryName,bbox:[b.originX,b.originY,b.width,b.height]}})};
+    return {score:d.categories[0].score,class:d.categories[0].categoryName,bbox:[b.originX,b.originY,b.width,b.height]}})};
 }
 
 let preload=null;
@@ -172,7 +172,7 @@ async function loop(id){
 let seen=[],sx={},zone={},spoken={key:'',at:0,close:false};
 function announce(found){
   const t=L[sel.value],now=Date.now(),W=cam.videoWidth,H=cam.videoHeight;
-  const items=found.filter(f=>N[f.class]).map(f=>{
+  const items=found.filter(f=>N[f.class]&&(f.score??1)>=(['person','cat','dog','cow'].includes(f.class)?0.6:0.45)).map(f=>{
     const [x,y,w,h]=f.bbox;
     return {cls:f.class,c:(x+w/2)/W,area:(w*h)/(W*H)};
   });
@@ -449,6 +449,8 @@ function extra(words){
     say(W.length?[...new Set(W)].join('. '):f(5));return true}
   const who=callName(w);
   if(who){
+    const num=who.replace(/[\s-]/g,'');
+    if(/^\+?\d{3,13}$/.test(num)){offer('tel:'+num,f(0,num.split('').join(' ')));return true}
     if(!list.length){say(f(2));return true}
     const c=list.find(c=>c.names.some(n=>n.toLowerCase()===who))||list.find(c=>c.names.some(n=>n.toLowerCase().startsWith(who)));
     if(c)offer('tel:'+c.tel,f(0,c.names[0]));else say(f(1,list.map(c=>c.names[0]).join(', ')));
