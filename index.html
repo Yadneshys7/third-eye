@@ -22,7 +22,8 @@ video{width:100%;max-height:40dvh;object-fit:contain;border-radius:14px;backgrou
 #status{font-size:1.2rem;text-align:center;margin:0}
 small{color:#bbb;text-align:center}
 h1{position:fixed;top:14px;left:0;right:0;z-index:0}
-#lang,small{display:none}
+small{display:none}
+#lang{position:fixed!important;top:112px;left:16px;right:16px;width:auto!important;z-index:2;padding:12px;background:#fff;color:#000}
 video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;opacity:.3;z-index:-1}
 #orb{z-index:-1;opacity:.6;position:fixed;top:42%;left:50%;width:58vmin;height:58vmin;margin:-29vmin 0 0 -29vmin;border-radius:50%;pointer-events:none;--c:#ffd600;background:radial-gradient(circle at 35% 35%,#fff,var(--c) 45%,transparent 72%);box-shadow:0 0 70px var(--c);animation:pulse 2.4s ease-in-out infinite}
 #orb.on{--c:#00e676}#orb.hear{--c:#2979ff;animation-duration:.6s}#orb.danger{--c:#ff1744;animation-duration:.4s}
@@ -39,7 +40,7 @@ body:not(.helper) #key,body:not(.helper) #people{display:none}
 </style>
 </head>
 <body>
-<h1>Third Eye v25</h1>
+<h1>Third Eye v27</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -55,7 +56,7 @@ body:not(.helper) #key,body:not(.helper) #people{display:none}
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
 <button id="people">Helper: add contacts</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 25</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 27</small>
 
 <script>
 const L = {
@@ -109,7 +110,6 @@ function say(text,cut=true,then){
   if(then)u.onend=then;
   speechSynthesis.speak(u);
 }
-sel.onchange=()=>{last='';say(sel.options[sel.selectedIndex].text)};
 
 function stop(msg){
   running=false;run++;
@@ -318,7 +318,7 @@ async function nearby(q,me){
 }
 async function find(words,id){
   const q=words.replace(/\b(hey|please|pls|i|want|wanna|need|to|go|going|take|me|get|the|safest|route|way|for|navigate|nearest|nearby|near|closest|close|around|my|home|house|here|from|some|an|local)\b/gi,' ').replace(/[.?!]/g,' ').replace(/\s+/g,' ').trim();
-  say({en:`Searching for ${q} near your current location.`,hi:`आपके पास ${q} ढूँढ रहा हूँ।`,te:`మీ దగ్గర్లో ${q} వెతుకుతున్నాను.`,ta:`உங்கள் அருகில் ${q} தேடுகிறேன்.`,kn:`ನಿಮ್ಮ ಹತ್ತಿರ ${q} ಹುಡುಕುತ್ತಿದ್ದೇನೆ.`}[sel.value]);
+  say(SEARCH[sel.value].replace('{q}',()=>q));
   try{
     const me=await where();
     let list=[];
@@ -405,7 +405,6 @@ ask.onclick=()=>{
   if(watch!==null){endNav();return say(tx(9))}
   listen();
 };
-sel.addEventListener('change',endNav);
 
 go.onclick=()=>running?stop(L[sel.value].stop):start();
 
@@ -443,7 +442,7 @@ function extra(words){
   const list=contacts();
   if(/^(emergency|help me|sos)\b|बचाओ|आपातकाल|కాపాడ|అత్యవసర|காப்பாற்ற|அவசரம்|ಕಾಪಾಡಿ|ತುರ್ತು/.test(w)){
     const c=list[0];offer('tel:'+(c?c.tel:'112'),f(3,c?c.names[0]:'112'));return true}
-  if(/^(help|commands|what can you do)$|^(मदद|సహాయం|உதவி|ಸಹಾಯ)$/.test(w)){say(f(6));return true}
+  if(/^(help|commands|what can you do)$|^(मदद|సహాయం|உதவி|ಸಹಾಯ)$/.test(w)){say(f(6)+' '+TIP[sel.value]);return true}
   if(/^(repeat|say (that |it )?again)\b|दोबारा|फिर से बोल|మళ్ళీ చెప్ప|మళ్లీ చెప్ప|மீண்டும் சொல்|ಮತ್ತೆ ಹೇಳ/.test(w)){say(repeatText||f(6));return true}
   if(/around me|in front of me|what do you see|आसपास क्या|सामने क्या|చుట్టూ ఏ|ముందు ఏ|சுற்றி என்ன|முன்னால் என்ன|ಸುತ್ತ ಏನ|ಮುಂದೆ ಏನ/.test(w)){
     const t=L[sel.value],W=around.map(i=>{const name=sel.value==='en'?i.cls:N[i.cls][IDX[sel.value]];return name+', '+t[i.c<0.3?'left':i.c>0.7?'right':'ahead']});
@@ -486,7 +485,7 @@ const SV={
  ta:['நபரின் பெயரைச் சொல்லுங்கள்.','இப்போது தொலைபேசி எண்ணைச் சொல்லுங்கள்.','{n}. எண் {d}. சேமிக்க ஆம், வேண்டாம் என்றால் வேண்டாம் என்று சொல்லுங்கள்.','சேமிக்கப்பட்டது. இப்போது {n}க்கு கால் செய் என்று சொல்லலாம்.','முழு எண் கிடைக்கவில்லை. மீண்டும் சொல்லுங்கள்.','சேமிக்கவில்லை.'],
  kn:['ವ್ಯಕ್ತಿಯ ಹೆಸರು ಹೇಳಿ.','ಈಗ ಫೋನ್ ನಂಬರ್ ಹೇಳಿ.','{n}. ನಂಬರ್ {d}. ಸೇವ್ ಮಾಡಲು ಹೌದು, ಬೇಡವಾದರೆ ಬೇಡ ಎಂದು ಹೇಳಿ.','ಸೇವ್ ಆಯಿತು. ಈಗ {n} ಗೆ ಕಾಲ್ ಮಾಡು ಎಂದು ಹೇಳಬಹುದು.','ಪೂರ್ಣ ನಂಬರ್ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.','ಸೇವ್ ಮಾಡಲಿಲ್ಲ.']
 };
-let adding=null;
+let adding=null,deleting=false;
 const SAVE=/(save|add|new)\b.*\b(contact|number)|(नंबर|कॉन्टैक्ट|संपर्क).*(सेव|जोड़)|(నంబర్|కాంటాక్ట్).*(సేవ్|జోడించ)|(எண்|நம்பர்|காண்டாக்ட்).*(சேமி|சேர்|சேவ்)|(ನಂಬರ್|ಕಾಂಟ್ಯಾಕ್ಟ್).*(ಸೇವ್|ಸೇರಿಸ)/;
 function saveContact(w){
   if(!adding&&!SAVE.test(w))return false;
@@ -508,22 +507,32 @@ function saveContact(w){
   }else talk(msg(2,adding.name,adding.num.split('').join(' ')));
   return true;
 }
-function quit(){adding=null;tapUrl=null;endNav();if(running)stop(L[sel.value].stop)}
-function command(words,id){
+function quit(){deleting=false;adding=null;tapUrl=null;endNav();if(running)stop(L[sel.value].stop)}
+async function command(words,id){
+  if(MORE[sel.value]&&!(adding&&adding.step===0)&&getKey()){
+    try{words=await gemini('Translate this spoken command into short plain English. Keep names of people and places. Reply with the translation only: '+words)}catch(e){}
+    if(id!==job)return;
+  }
   const w=words.toLowerCase().trim();
   if(/^(stop|बंद|रुको|ఆపు|ఆపండి|நிறுத்து|ನಿಲ್ಲಿಸು)/.test(w))return quit();
+  if(deleting){deleting=false;
+    if(/^(yes|yeah|ok|okay|हाँ|हां|అవును|ஆம்|ಹೌದು)/.test(w)){try{localStorage.removeItem('contacts')}catch(e){}return say(DEL[sel.value][1])}
+    return say(DEL[sel.value][2])}
+  if(!adding&&/(delete|remove|erase)\b.*\b(contacts?|numbers?)|(नंबर|कॉन्टैक्ट).*(मिटा|हटा)|(నంబర్|కాంటాక్ట్).*తొలగ|(எண்|நம்பர்|காண்டாக்ட்).*(அழி|நீக்கு)|(ನಂಬರ್|ಕಾಂಟ್ಯಾಕ್ಟ್).*ಅಳಿಸ/.test(w)){deleting=true;return talk(DEL[sel.value][0])}
   if(saveContact(w))return;
   const langs={en:/english|इंग्लिश|ఇంగ్లీష్|ஆங்கிலம்|ಇಂಗ್ಲಿಷ್/,hi:/hindi|हिंदी|हिन्दी|హిందీ|ஹிந்தி|ಹಿಂದಿ/,te:/telugu|तेलुगु|తెలుగు|தெலுங்கு|ತೆಲುಗು/,ta:/tamil|तमिल|తమిళ|தமிழ்|ತಮಿಳು/,kn:/kannada|कन्नड़|కన్నడ|கன்னடம்|ಕನ್ನಡ/};
   const said=w.replace(/[.?!,]/g,' ').split(/\s+/).filter(t=>t&&!/^(speak|talk|in|change|switch|to|language|please|में|बोलो|बोलिए|भाषा|మాట్లాడు|మాట్లాడండి|భాష|பேசு|பேசுங்கள்|மொழி|ಮಾತನಾಡಿ|ಭಾಷೆ)$/.test(t)).join(' ');
+  const english_name=new Intl.DisplayNames(['en'],{type:'language'});
+  const other=Object.keys(MORE).find(k=>[MORE[k][0],english_name.of(k)].some(n=>n.toLowerCase()===said));
+  if(other)return choose(other);
   const hit=Object.keys(langs).find(k=>new RegExp('^(?:'+langs[k].source+')(?:లో|ில்|ல்|ದಲ್ಲಿ|ನಲ್ಲಿ)?$').test(said));
-  if(hit){sel.value=hit;endNav();save();last='';return say(L[hit].start)}
+  if(hit){current=sel.value=hit;endNav();save();last='';return say(L[hit].start)}
   if(pending&&/^(yes|yeah|ok|okay|start|let's go|go|haan|हाँ|हां|అవును|ஆம்|ಹೌದು)\b|^(हाँ|हां|అవును|ஆம்|ಹೌದು)/.test(w))return guide();
   if(/^(no|cancel)\b|नहीं|వద్దు|வேண்டாம்|ಬೇಡ/.test(w)&&(pending||watch!==null)){endNav();trip=null;return say(tx(9))}
   if(extra(words))return;
   if(trip&&/how (much time|long)|how far|कितना समय|कितनी दूर|ఎంత సమయం|ఎంత దూరం|எவ்வளவு நேரம்|எவ்வளவு தூரம்|ಎಷ್ಟು ಸಮಯ|ಎಷ್ಟು ದೂರ/.test(w)){
     const min=Math.max(1,Math.round(trip.m*1.3/60)),d=Math.round(trip.m);
-    const T={en:`About ${min} minutes of walking to ${trip.name}. It is ${d} metres in a straight line.`,hi:`${trip.name} तक पैदल लगभग ${min} मिनट। दूरी ${d} मीटर।`,te:`${trip.name} కు నడిస్తే సుమారు ${min} నిమిషాలు. దూరం ${d} మీటర్లు.`,ta:`${trip.name} வரை நடந்தால் சுமார் ${min} நிமிடங்கள். தூரம் ${d} மீட்டர்.`,kn:`${trip.name} ಗೆ ನಡೆದರೆ ಸುಮಾರು ${min} ನಿಮಿಷ. ದೂರ ${d} ಮೀಟರ್.`};
-    return talk(T[sel.value]);
+    return talk(TIME[sel.value].replace('{min}',min).replace('{p}',()=>trip.name).replace('{d}',d));
   }
   if(/where am i|where i am|(current|my) location|which (place|area) |लोकेशन|లొకేషన్|லொகேஷன்|இருப்பிடம்|ಲೊಕೇಶನ್|मैं कहाँ|मैं कहां|నేను ఎక్కడ|நான் எங்கே|ನಾನು ಎಲ್ಲಿ/.test(w))return whereAmI(id);
   const key=getKey();
@@ -587,15 +596,83 @@ $('key').onclick=()=>{
 const save=()=>{try{localStorage.setItem('lang',sel.value)}catch(e){}};
 let pref=navigator.language.slice(0,2);
 try{pref=localStorage.getItem('lang')||pref}catch(e){}
-if(L[pref])sel.value=pref;
-sel.addEventListener('change',save);
+
+// ---- more languages: translated once with the helper's AI key, then saved on the phone ----
+const SEARCH={
+ en:'Searching for {q} near your current location.',hi:'आपके पास {q} ढूँढ रहा हूँ।',te:'మీ దగ్గర్లో {q} వెతుకుతున్నాను.',ta:'உங்கள் அருகில் {q} தேடுகிறேன்.',kn:'ನಿಮ್ಮ ಹತ್ತಿರ {q} ಹುಡುಕುತ್ತಿದ್ದೇನೆ.'};
+const TIME={
+ en:'About {min} minutes of walking to {p}. It is {d} metres in a straight line.',hi:'{p} तक पैदल लगभग {min} मिनट। दूरी {d} मीटर।',te:'{p} కు నడిస్తే సుమారు {min} నిమిషాలు. దూరం {d} మీటర్లు.',ta:'{p} வரை நடந்தால் சுமார் {min} நிமிடங்கள். தூரம் {d} மீட்டர்.',kn:'{p} ಗೆ ನಡೆದರೆ ಸುಮಾರು {min} ನಿಮಿಷ. ದೂರ {d} ಮೀಟರ್.'};
+const MORE={ml:['മലയാളം','ml-IN'],mr:['मराठी','mr-IN'],bn:['বাংলা','bn-IN'],gu:['ગુજરાતી','gu-IN'],pa:['ਪੰਜਾਬੀ','pa-IN'],ur:['اردو','ur-IN'],or:['ଓଡ଼ିଆ','or-IN'],as:['অসমীয়া','as-IN'],ne:['नेपाली','ne-NP'],si:['සිංහල','si-LK'],es:['Español','es-ES'],fr:['Français','fr-FR'],de:['Deutsch','de-DE'],it:['Italiano','it-IT'],pt:['Português','pt-BR'],ru:['Русский','ru-RU'],ar:['العربية','ar-SA'],fa:['فارسی','fa-IR'],tr:['Türkçe','tr-TR'],zh:['中文','zh-CN'],ja:['日本語','ja-JP'],ko:['한국어','ko-KR'],id:['Bahasa Indonesia','id-ID'],ms:['Bahasa Melayu','ms-MY'],th:['ไทย','th-TH'],vi:['Tiếng Việt','vi-VN'],fil:['Filipino','fil-PH'],sw:['Kiswahili','sw-KE'],nl:['Nederlands','nl-NL'],pl:['Polski','pl-PL'],uk:['Українська','uk-UA'],el:['Ελληνικά','el-GR'],he:['עברית','he-IL']};
+for(const k in MORE)sel.add(new Option(MORE[k][0],k));
+const DEL={
+ en:['Delete all saved contacts? Say yes or no.','All contacts deleted.','Nothing was deleted.'],
+ hi:['सारे सेव नंबर मिटाएँ? हाँ या नहीं बोलें।','सारे नंबर मिटा दिए।','कुछ नहीं मिटाया।'],
+ te:['సేవ్ చేసిన నంబర్లన్నీ తొలగించాలా? అవును లేదా వద్దు అని చెప్పండి.','అన్ని నంబర్లు తొలగించాను.','ఏదీ తొలగించలేదు.'],
+ ta:['சேமித்த எல்லா எண்களையும் அழிக்கவா? ஆம் அல்லது வேண்டாம் என்று சொல்லுங்கள்.','எல்லா எண்களும் அழிக்கப்பட்டன.','எதுவும் அழிக்கப்படவில்லை.'],
+ kn:['ಸೇವ್ ಆದ ಎಲ್ಲಾ ನಂಬರ್ ಅಳಿಸಲೇ? ಹೌದು ಅಥವಾ ಬೇಡ ಎಂದು ಹೇಳಿ.','ಎಲ್ಲಾ ನಂಬರ್ ಅಳಿಸಲಾಗಿದೆ.','ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ.']};
+const TIP={
+ en:'Swipe left or right to change language. To remove saved numbers, say delete contacts.',hi:'भाषा बदलने के लिए बाएँ या दाएँ स्वाइप करें। नंबर मिटाने के लिए कॉन्टैक्ट मिटाओ बोलें।',te:'భాష మార్చడానికి ఎడమకు లేదా కుడికి స్వైప్ చేయండి. నంబర్లు తొలగించడానికి కాంటాక్ట్స్ తొలగించు అనండి.',ta:'மொழியை மாற்ற இடது அல்லது வலது பக்கம் ஸ்வைப் செய்யவும். எண்களை அழிக்க காண்டாக்ட் அழி என்று சொல்லுங்கள்.',kn:'ಭಾಷೆ ಬದಲಿಸಲು ಎಡಕ್ಕೆ ಅಥವಾ ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ನಂಬರ್ ಅಳಿಸಲು ಕಾಂಟ್ಯಾಕ್ಟ್ ಅಳಿಸು ಎಂದು ಹೇಳಿ.'};
+const TABLES={V,X,G,F,SV,SHORT,LOC,GREEN,SEARCH,TIME,DEL,TIP};
+const english=()=>{const p={L:{...L.en},N:Object.keys(N)};delete p.L.code;for(const k in TABLES)p[k]=TABLES[k].en;return p};
+// accept a translation only if nothing is missing, including the {n} style blanks
+const same=(a,b)=>typeof a==='string'?typeof b==='string'&&(a.match(/\{\w+\}/g)||[]).every(t=>b.includes(t)):!!b&&(!Array.isArray(a)||a.length===b.length)&&Object.keys(a).every(k=>same(a[k],b[k]));
+function install(code,p){
+  if(!same(english(),p))return false;
+  L[code]={...p.L,code:MORE[code][1]};
+  if(!(code in IDX)){IDX[code]=Object.keys(IDX).length;Object.keys(N).forEach((k,i)=>N[k][IDX[code]]=p.N[i])}
+  for(const k in TABLES)TABLES[k][code]=p[k];
+  return true;
+}
+async function gemini(text,json){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify({contents:[{parts:[{text}]}],...(json?{generationConfig:{responseMimeType:'application/json'}}:{})})});
+  if(!r.ok)throw new Error(r.status);
+  return (await r.json()).candidates[0].content.parts.map(p=>p.text||'').join('').trim();
+}
+async function ready(code){
+  if(L[code])return true;
+  if(!MORE[code])return false;
+  try{if(install(code,JSON.parse(localStorage.getItem('pack-'+code))))return true}catch(e){}
+  if(!getKey())return false;
+  try{
+    const p=JSON.parse(await gemini(`Translate every text value in this JSON into ${MORE[code][0]} (${code}), in simple spoken words for a blind person. This includes the object names in "N". Keep the JSON keys, the array lengths and order, and the blanks such as {n} {p} {t} {d} {q} {min} exactly. Output only JSON. ${JSON.stringify(english())}`,true));
+    if(!install(code,p))return false;
+    try{localStorage.setItem('pack-'+code,JSON.stringify(p))}catch(e){}
+    return true;
+  }catch(e){return false}
+}
+let current='en';
+async function choose(code,speak=true){
+  sel.value=current;sel.disabled=true;
+  if(!L[code])statusEl.textContent='Please wait. Getting '+(MORE[code]?.[0]||code)+'...';
+  const ok=await ready(code);
+  sel.disabled=false;
+  if(!ok)return say(getKey()?'Could not get this language. Check the internet and try again.':'For this language, a helper must first add the AI key. Open the link ending in ?helper');
+  endNav();current=sel.value=code;last='';save();
+  if(speak)say(L[code].start);
+}
+sel.onchange=()=>choose(sel.value);
 
 const pad=$('pad');
-let timer,held=false;
-pad.onpointerdown=()=>{held=false;timer=setTimeout(()=>{held=true;navigator.vibrate?.(500);quit()},1500)};
-pad.onpointerup=pad.onpointerleave=pad.onpointercancel=()=>clearTimeout(timer);
+if(L[pref])current=sel.value=pref;else if(MORE[pref])choose(pref,false);
+let timer,held=false,sx0=0,sy0=0,swiped=false,busy=false;
+async function swipe(step){
+  if(busy)return;busy=true;
+  // without the AI key, only languages already on this phone can be used
+  const all=[...sel.options].map(o=>o.value).filter(k=>getKey()||L[k]||localStorage.getItem('pack-'+k));
+  const code=all[(all.indexOf(sel.value)+step+all.length)%all.length];
+  job++;listening=false;try{rec?.abort()}catch(e){}
+  speechSynthesis.cancel();beep();
+  await choose(code,false);
+  if(sel.value===code)say([...sel.options].find(o=>o.value===code).text);
+  busy=false;
+}
+pad.onpointerdown=e=>{held=false;swiped=false;sx0=e.clientX;sy0=e.clientY;timer=setTimeout(()=>{held=true;navigator.vibrate?.(500);quit()},1500)};
+pad.onpointermove=e=>{if(Math.hypot(e.clientX-sx0,e.clientY-sy0)>20)clearTimeout(timer)};
+pad.onpointerup=e=>{clearTimeout(timer);const dx=e.clientX-sx0;if(!held&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(e.clientY-sy0)){swiped=true;swipe(dx<0?1:-1)}};
+pad.onpointerleave=pad.onpointercancel=()=>clearTimeout(timer);
 pad.oncontextmenu=e=>e.preventDefault();
 pad.onclick=()=>{
+  if(swiped){swiped=false;return}
   if(held){held=false;return}
   navigator.vibrate?.(80);
   if(tapUrl){const u=tapUrl;tapUrl=null;location.href=u;return}
