@@ -35,10 +35,11 @@ h1{font-size:2.2rem!important;letter-spacing:.06em;text-shadow:0 0 24px #ffd600}
 h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;letter-spacing:0;color:#fff;text-shadow:none;margin-top:6px;font-weight:400}
 #orb{opacity:.95!important;--c:#ffd600;background:radial-gradient(circle,#fff 0 8%,var(--c) 32%,transparent 70%)!important;box-shadow:0 0 0 3px var(--c),0 0 0 22px #ffffff14,0 0 0 44px #ffffff0a,0 0 90px var(--c)!important;top:40%!important}
 #status{left:12px!important;right:12px!important;bottom:72px!important;padding:14px;border-radius:18px;background:#000c;border:2px solid #ffd600;font-weight:600;max-height:32dvh;overflow:auto}
+body:not(.helper) #key,body:not(.helper) #people{display:none}
 </style>
 </head>
 <body>
-<h1>Third Eye v24</h1>
+<h1>Third Eye v25</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -54,7 +55,7 @@ h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;let
 <button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
 <button id="key">Helper: add AI key</button>
 <button id="people">Helper: add contacts</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 24</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 25</small>
 
 <script>
 const L = {
@@ -471,6 +472,9 @@ $('people').onclick=async()=>{
   try{localStorage.setItem('contacts',JSON.stringify(list))}catch(e){}
   say(list.length+' contacts saved. The first one is the emergency contact.');
 };
+
+// helper buttons appear only when the link ends with ?helper
+if(/[?&]helper/.test(location.search||''))document.body.classList.add('helper');
 
 // ---- hands-free control: whole screen is one button ----
 // ---- save a contact completely by voice: name, number, yes ----
