@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Third Eye - voice guide</title>
+<title>Third Eye v30 - voice guide</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh;padding:12px;gap:12px}
 h1{margin:0;font-size:1.5rem;text-align:center;color:#ffd600}
 select,button{width:100%;font-size:1.3rem;padding:16px;border-radius:14px;border:0}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
 video{width:100%;max-height:40dvh;object-fit:contain;border-radius:14px;background:#111}
 #go{flex:1;min-height:160px;font-size:2rem;font-weight:700;background:#ffd600;color:#000}
 #ask{min-height:120px;background:#2979ff;color:#fff;font-weight:700}
@@ -16,7 +17,7 @@ video{width:100%;max-height:40dvh;object-fit:contain;border-radius:14px;backgrou
 #pad{position:fixed;inset:0;width:100%;height:100%;background:transparent;border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #lang{position:relative;z-index:2}
 #status{font-size:1.6rem!important}
-#people{position:fixed;bottom:10px;left:10px;z-index:2;width:auto;font-size:1rem;padding:10px;background:#333;color:#fff;opacity:.6}
+#people{position:fixed;bottom:10px;left:10px;z-index:2;width:auto;font-size:1rem;padding:10px;background:#333;color:#fff;opacity:.75}
 #key{position:relative;z-index:2;font-size:1rem;padding:10px;background:#333;color:#fff}
 #go.on{background:#d50000;color:#fff}
 #status{font-size:1.2rem;text-align:center;margin:0}
@@ -29,18 +30,22 @@ video{position:fixed;inset:0;width:100%;height:100%;max-height:none;object-fit:c
 #orb.on{--c:#00e676}#orb.hear{--c:#2979ff;animation-duration:.6s}#orb.danger{--c:#ff1744;animation-duration:.4s}
 @keyframes pulse{50%{transform:scale(1.12)}}
 #status{font-size:1.4rem!important;position:fixed;left:16px;right:16px;bottom:70px;text-shadow:0 2px 8px #000}
-#key{position:fixed!important;bottom:10px;right:10px;width:auto!important;opacity:.6}
+#key{position:fixed!important;bottom:10px;right:10px;width:auto!important;opacity:.75}
 body{background:radial-gradient(circle at 50% 40%,#1b2a6b,#070b1f 60%,#000)}
 video{opacity:.18}
 h1{font-size:2.2rem!important;letter-spacing:.06em;text-shadow:0 0 24px #ffd600}
-h1::after{content:"Tap anywhere and talk to me";display:block;font-size:1rem;letter-spacing:0;color:#fff;text-shadow:none;margin-top:6px;font-weight:400}
+h1::after{content:"Voice guide — tap to start, hold to stop";display:block;font-size:1rem;letter-spacing:0;color:#fff;text-shadow:none;margin-top:6px;font-weight:400}
+#intro{pointer-events:none;position:fixed;top:174px;left:16px;right:16px;z-index:1;margin:0;padding:10px 12px;border-radius:12px;background:#000b;border:1px solid #ffd60066;font-size:.95rem;text-align:center;color:#fff}
+#limits{position:fixed;left:12px;right:12px;bottom:12px;z-index:1;margin:0;font-size:.82rem;text-align:center;color:#ffe082;pointer-events:none}
 #orb{opacity:.95!important;--c:#ffd600;background:radial-gradient(circle,#fff 0 8%,var(--c) 32%,transparent 70%)!important;box-shadow:0 0 0 3px var(--c),0 0 0 22px #ffffff14,0 0 0 44px #ffffff0a,0 0 90px var(--c)!important;top:40%!important}
-#status{left:12px!important;right:12px!important;bottom:72px!important;padding:14px;border-radius:18px;background:#000c;border:2px solid #ffd600;font-weight:600;max-height:32dvh;overflow:auto}
+#status{left:12px!important;right:12px!important;bottom:78px!important;padding:14px;border-radius:18px;background:#000c;border:2px solid #ffd600;font-weight:600;max-height:30dvh;overflow:auto}
+body.helper #limits{bottom:58px}
+body.helper #status{bottom:106px!important}
 body:not(.helper) #key,body:not(.helper) #people{display:none}
 </style>
 </head>
 <body>
-<h1>Third Eye v27</h1>
+<h1>Third Eye v30</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -48,23 +53,26 @@ body:not(.helper) #key,body:not(.helper) #people{display:none}
 <option value="ta">தமிழ்</option>
 <option value="kn">ಕನ್ನಡ</option>
 </select>
+<p id="intro">Audio guide for nearby objects and walking cues. Tap to start, speak after the beep, swipe to switch language, hold to stop.</p>
 <video id="cam" playsinline muted aria-hidden="true"></video>
-<p id="status" aria-live="polite">Tap anywhere to start</p>
-<button id="go">START</button>
-<button id="ask">🎤 WHERE TO GO?</button>
+<p id="status" aria-live="polite">Tap anywhere to start. Student prototype: always use a cane or helper.</p>
+<p id="alert" class="sr-only" aria-live="assertive" style="position:fixed;left:-9999px"></p>
+<button type="button" id="go">START</button>
+<button type="button" id="ask">🎤 WHERE TO GO?</button>
 <div id="orb" aria-hidden="true"></div>
-<button id="pad" aria-label="Third Eye. Tap to start or speak. Press and hold to stop."></button>
-<button id="key">Helper: add AI key</button>
-<button id="people">Helper: add contacts</button>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 27</small>
+<button type="button" id="pad" aria-label="Third Eye voice guide. Tap to start or speak. Swipe left or right to change language. Press and hold to stop."></button>
+<button type="button" id="key">Helper: add AI key</button>
+<button type="button" id="people">Helper: add contacts</button>
+<p id="limits">Prototype limits: may miss stairs, drop-offs, glass, or moving traffic. Always verify surroundings.</p>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 30</small>
 
 <script>
 const L = {
- en:{code:'en-IN',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere, speak after the beep. Ask a question or say a place. Press and hold to stop. Say help to hear everything I can do.',stop:'Stopped',none:'No object detected. Move slowly and use your cane.'},
- hi:{code:'hi-IN',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें। सब सुविधाएँ सुनने के लिए मदद बोलें।',stop:'बंद हो गया',none:'कोई वस्तु नहीं दिखी। छड़ी के साथ धीरे चलें।'},
- te:{code:'te-IN',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి. అన్నీ వినడానికి సహాయం అనండి.',stop:'ఆపబడింది',none:'ఏ వస్తువూ కనిపించలేదు. కర్రతో నెమ్మదిగా నడవండి.'},
- ta:{code:'ta-IN',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும். அனைத்தையும் கேட்க உதவி என்று சொல்லுங்கள்.',stop:'நிறுத்தப்பட்டது',none:'எந்தப் பொருளும் தெரியவில்லை. கைத்தடியுடன் மெதுவாக நடக்கவும்.'},
- kn:{code:'kn-IN',left:'ಎಡಭಾಗದಲ್ಲಿ',ahead:'ಮುಂದೆ',right:'ಬಲಭಾಗದಲ್ಲಿ',close:'ಎಚ್ಚರ, ತುಂಬಾ ಹತ್ತಿರ',start:'ಪ್ರಾರಂಭವಾಗಿದೆ. ಪರದೆ ಒತ್ತಿ ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ಪರದೆಯನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ. ಎಲ್ಲವನ್ನೂ ಕೇಳಲು ಸಹಾಯ ಎನ್ನಿ.',stop:'ನಿಲ್ಲಿಸಲಾಗಿದೆ',none:'ಯಾವುದೇ ವಸ್ತು ಕಾಣಿಸಿಲ್ಲ. ಕೋಲಿನೊಂದಿಗೆ ನಿಧಾನವಾಗಿ ನಡೆಯಿರಿ.'}
+ en:{code:'en-IN',intro:'Audio guide for nearby objects and walking cues. Tap to start, speak after the beep, swipe to switch language, hold to stop.',left:'on your left',ahead:'in front of you',right:'on your right',close:'Careful, very close',start:'Started. Tap anywhere, speak after the beep. Ask a question or say a place. Press and hold to stop. Say help to hear everything I can do.',stop:'Stopped',none:'No object detected. Move slowly and use your cane.'},
+ hi:{code:'hi-IN',intro:'आसपास की वस्तुओं और चलने के संकेतों के लिए गाइड। शुरू करने के लिए टैप करें, बीप के बाद बोलें, रोकने के लिए दबाए रखें।',left:'बाईं ओर',ahead:'सामने',right:'दाईं ओर',close:'सावधान, बहुत पास',start:'शुरू हो गया। स्क्रीन दबाकर जगह का नाम बोलें। बंद करने के लिए स्क्रीन दबाकर रखें। सब सुविधाएँ सुनने के लिए मदद बोलें।',stop:'बंद हो गया',none:'कोई वस्तु नहीं दिखी। छड़ी के साथ धीरे चलें।'},
+ te:{code:'te-IN',intro:'సమీప వస్తువులు మరియు నడక సూచనల కోసం గైడ్. ప్రారంభించడానికి నొక్కండి, బీప్ తర్వాత చెప్పండి, ఆపడానికి నొక్కి ఉంచండి.',left:'ఎడమ వైపు',ahead:'ముందు',right:'కుడి వైపు',close:'జాగ్రత్త, చాలా దగ్గరగా ఉంది',start:'ప్రారంభమైంది. స్క్రీన్ నొక్కి స్థలం పేరు చెప్పండి. ఆపడానికి స్క్రీన్‌ను నొక్కి పట్టుకోండి. అన్నీ వినడానికి సహాయం అనండి.',stop:'ఆపబడింది',none:'ఏ వస్తువూ కనిపించలేదు. కర్రతో నెమ్మదిగా నడవండి.'},
+ ta:{code:'ta-IN',intro:'அருகிலுள்ள பொருள்கள் மற்றும் நடக்க வழிகாட்டி. தொடங்க தொடவும், பீப் க்குப் பிறகு பேசவும், நிறுத்த அழுத்திப் பிடிக்கவும்.',left:'இடது பக்கம்',ahead:'முன்னால்',right:'வலது பக்கம்',close:'கவனம், மிக அருகில்',start:'தொடங்கியது. திரையைத் தொட்டு இடத்தின் பெயரைச் சொல்லுங்கள். நிறுத்த திரையை அழுத்திப் பிடிக்கவும். அனைத்தையும் கேட்க உதவி என்று சொல்லுங்கள்.',stop:'நிறுத்தப்பட்டது',none:'எந்தப் பொருளும் தெரியவில்லை. கைத்தடியுடன் மெதுவாக நடக்கவும்.'},
+ kn:{code:'kn-IN',intro:'ಸುತ್ತಮುತ್ತಲಿನ ವಸ್ತುಗಳು ಮತ್ತು ನಡೆಯುವ ಸೂಚನೆಗಳಿಗೆ ಗೈಡ್. ಆರಂಭಿಸಲು ಒತ್ತಿ, ಬೀಪ್ ನಂತರ ಮಾತನಾಡಿ, ನಿಲ್ಲಿಸಲು ಒತ್ತಿ ಹಿಡಿಯಿರಿ.',left:'ಎಡಭಾಗದಲ್ಲಿ',ahead:'ಮುಂದೆ',right:'ಬಲಭಾಗದಲ್ಲಿ',close:'ಎಚ್ಚರ, ತುಂಬಾ ಹತ್ತಿರ',start:'ಪ್ರಾರಂಭವಾಗಿದೆ. ಪರದೆ ಒತ್ತಿ ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ. ನಿಲ್ಲಿಸಲು ಪರದೆಯನ್ನು ಒತ್ತಿ ಹಿಡಿಯಿರಿ. ಎಲ್ಲವನ್ನೂ ಕೇಳಲು ಸಹಾಯ ಎನ್ನಿ.',stop:'ನಿಲ್ಲಿಸಲಾಗಿದೆ',none:'ಯಾವುದೇ ವಸ್ತು ಕಾಣಿಸಿಲ್ಲ. ಕೋಲಿನೊಂದಿಗೆ ನಿಧಾನವಾಗಿ ನಡೆಯಿರಿ.'}
 };
 // order: hi, te, ta, kn
 const N = {
@@ -94,12 +102,25 @@ const N = {
 };
 const IDX={hi:0,te:1,ta:2,kn:3};
 const $=id=>document.getElementById(id);
-const cam=$('cam'),go=$('go'),sel=$('lang'),statusEl=$('status');
+const cam=$('cam'),go=$('go'),sel=$('lang'),statusEl=$('status'),alertEl=$('alert'),introEl=$('intro');
 let model,stream,running=false,run=0,last='',lastAt=0,lock;
 
 let lastSaid='',around=[];
-function say(text,cut=true,then){
+const UI={
+ en:['Possible ','Opening camera. Please allow it.','Camera is blocked. Ask someone to allow the camera, then tap again.','Something went wrong. Check the internet and tap again.','Camera is on. Please wait.',''],
+ hi:['शायद ','कैमरा खुल रहा है। अनुमति दें।','कैमरा बंद है। किसी से अनुमति देने को कहें, फिर दबाएँ।','कुछ गड़बड़ हुई। इंटरनेट देखें और फिर दबाएँ।','कैमरा चालू है। थोड़ा रुकें।',' भाषा बदलने के लिए स्वाइप करें।'],
+ te:['బహుశా ','కెమెరా తెరుచుకుంటోంది. అనుమతి ఇవ్వండి.','కెమెరా బ్లాక్ అయింది. అనుమతి ఇవ్వమని అడిగి మళ్ళీ నొక్కండి.','ఏదో తప్పు జరిగింది. ఇంటర్నెట్ చూసి మళ్ళీ నొక్కండి.','కెమెరా ఆన్ అయింది. కొంచెం ఆగండి.',' భాష మార్చడానికి స్వైప్ చేయండి.'],
+ ta:['ஒருவேளை ','கேமரா திறக்கிறது. அனுமதி கொடுங்கள்.','கேமரா தடுக்கப்பட்டுள்ளது. அனுமதி கொடுக்கச் சொல்லி மீண்டும் தொடவும்.','ஏதோ தவறு. இணையத்தைப் பார்த்து மீண்டும் தொடவும்.','கேமரா இயங்குகிறது. சற்று காத்திருங்கள்.',' மொழி மாற்ற ஸ்வைப் செய்யவும்.'],
+ kn:['ಬಹುಶಃ ','ಕ್ಯಾಮೆರಾ ತೆರೆಯುತ್ತಿದೆ. ಅನುಮತಿ ನೀಡಿ.','ಕ್ಯಾಮೆರಾ ತಡೆಯಲಾಗಿದೆ. ಅನುಮತಿ ನೀಡಲು ಕೇಳಿ ಮತ್ತೆ ಒತ್ತಿ.','ಏನೋ ತಪ್ಪಾಗಿದೆ. ಇಂಟರ್ನೆಟ್ ನೋಡಿ ಮತ್ತೆ ಒತ್ತಿ.','ಕ್ಯಾಮೆರಾ ಆನ್ ಆಗಿದೆ. ಸ್ವಲ್ಪ ಇರಿ.',' ಭಾಷೆ ಬದಲಿಸಲು ಸ್ವೈಪ್ ಮಾಡಿ.']};
+const ui=i=>(UI[sel.value]||UI.en)[i];
+function syncIntro(){
+  const txt=L[sel.value]?.intro||L.en.intro;
+  if(introEl)introEl.textContent=txt+ui(5);
+  $('pad')?.setAttribute('aria-label',txt+ui(5));
+}
+function say(text,cut=true,then,urgent=false){
   statusEl.textContent=text;
+  if(urgent&&alertEl){alertEl.textContent='';requestAnimationFrame(()=>{alertEl.textContent=text})}
   lastSaid=text;
   if(cut)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
@@ -116,7 +137,7 @@ function stop(msg){
   stream?.getTracks().forEach(t=>t.stop());
   lock?.release().catch(()=>{});
   go.textContent='START';go.classList.remove('on');
-  say(msg);
+  say(msg,true,null,true);
 }
 
 async function loadAI(){
@@ -138,7 +159,7 @@ const limit=(p,ms,msg)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(ne
 async function start(){
   running=true;const id=++run;
   go.textContent='STOP';go.classList.add('on');
-  say('Step 1. Opening camera. Please press Allow.');
+  say(ui(1));
   try{
     if(!navigator.mediaDevices)throw new Error('Camera is blocked here. Open the https link in Chrome');
     const cp=navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
@@ -146,7 +167,7 @@ async function start(){
     const s=await limit(cp,20000,'Camera permission not given');
     if(id!==run){s.getTracks().forEach(t=>t.stop());return}
     stream=s;cam.srcObject=s;await cam.play();
-    if(!model){say('Step 2. Camera is on. Downloading the AI, please wait.');
+    if(!model){say(ui(4));
       model=await limit(preload||loadAI(),90000,'AI download is too slow').catch(e=>{preload=null;throw e});}
     if(id!==run)return;
     try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
@@ -156,7 +177,7 @@ async function start(){
     askAll();
   }catch(e){
     listening=false;
-    if(id===run)stop('Problem: '+(e.name==='NotAllowedError'?'Camera permission is blocked':e.message)+'. Tap to try again.');
+    if(id===run)stop(ui(e.name==='NotAllowedError'?2:3));
   }
 }
 
@@ -166,7 +187,7 @@ async function loop(id){
     const found=await model.detect(cam);
     if(id!==run)return;
     announce(found);
-  }catch(e){return stop('Something went wrong. Stopped.')}
+  }catch(e){return stop(ui(3))}
   setTimeout(()=>loop(id),150);
 }
 
@@ -175,11 +196,10 @@ function announce(found){
   const t=L[sel.value],now=Date.now(),W=cam.videoWidth,H=cam.videoHeight;
   const items=found.filter(f=>N[f.class]&&(f.score??1)>=(['person','cat','dog','cow'].includes(f.class)?0.6:0.45)).map(f=>{
     const [x,y,w,h]=f.bbox;
-    return {cls:f.class,c:(x+w/2)/W,area:(w*h)/(W*H)};
+    return {cls:f.class,score:f.score??0.5,c:(x+w/2)/W,area:(w*h)/(W*H)};
   });
   around=items;
   seen.push(items.map(i=>i.cls));if(seen.length>3)seen.shift();
-  // only things seen in at least 3 of the last 5 pictures; biggest and most central first
   const rank=i=>i.area*(i.c>0.3&&i.c<0.7?1.6:1);
   const top=items.filter(i=>seen.filter(f=>f.includes(i.cls)).length>=2).sort((a,b)=>rank(b)-rank(a))[0];
   if(!top){
@@ -187,7 +207,6 @@ function announce(found){
     if(!items.length&&now-spoken.at>10000&&!speechSynthesis.speaking){spoken={key:'',at:now,close:false};say(t.none)}
     return;
   }
-  // smooth the direction so small hand movements do not flip left and right
   const k=top.cls,c=sx[k]=k in sx?sx[k]*0.6+top.c*0.4:top.c;
   let z=zone[k]||(c<0.3?'left':c>0.7?'right':'ahead');
   if(c<0.23)z='left';else if(c>0.77)z='right';else if(c>0.37&&c<0.63)z='ahead';
@@ -201,17 +220,17 @@ function announce(found){
   spoken={key,at:now,close};
   if(close)navigator.vibrate?.([300,100,300]);
   const name=sel.value==='en'?k:N[k][IDX[sel.value]];
-  say((close?t.close+': ':'')+name+', '+t[z],urgent);
+  const conf=top.score<0.6?ui(0):'';
+  say((close?t.close+': ':'')+conf+name+', '+t[z],urgent,null,urgent);
 }
 
 // ---- voice destination + GPS walking directions (OpenStreetMap, free) ----
-// order: ask, found, tapStart, left, right, straight, metres, arrived, notFound, cancelled, roads
 const V={
- en:['Say the name of the place','Found','Tap the screen again to start walking','turn left','turn right','go straight','metres','You are near your destination','Sorry, I could not find the way. Try again.','Directions cancelled','Ask for help before crossing any road.'],
- hi:['जगह का नाम बोलिए','मिल गया','चलना शुरू करने के लिए स्क्रीन फिर दबाएँ','बाएँ मुड़ें','दाएँ मुड़ें','सीधे चलें','मीटर','आप मंज़िल के पास हैं','रास्ता नहीं मिला। फिर कोशिश करें।','रास्ता बताना बंद किया','सड़क पार करने से पहले मदद लें।'],
- te:['స్థలం పేరు చెప్పండి','దొరికింది','నడక ప్రారంభించడానికి స్క్రీన్ మళ్ళీ నొక్కండి','ఎడమకు తిరగండి','కుడికి తిరగండి','నేరుగా వెళ్ళండి','మీటర్లు','మీరు గమ్యానికి దగ్గరలో ఉన్నారు','దారి దొరకలేదు. మళ్ళీ ప్రయత్నించండి.','దారి చెప్పడం ఆపాను','రోడ్డు దాటే ముందు సహాయం అడగండి.'],
- ta:['இடத்தின் பெயரைச் சொல்லுங்கள்','கண்டுபிடித்தேன்','நடக்கத் தொடங்க திரையை மீண்டும் தொடவும்','இடதுபுறம் திரும்பவும்','வலதுபுறம் திரும்பவும்','நேராகச் செல்லவும்','மீட்டர்','நீங்கள் சேருமிடத்திற்கு அருகில் இருக்கிறீர்கள்','வழி கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.','வழிகாட்டல் நிறுத்தப்பட்டது','சாலையைக் கடக்கும் முன் உதவி கேளுங்கள்.'],
- kn:['ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ','ಸಿಕ್ಕಿತು','ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಪರದೆಯನ್ನು ಮತ್ತೆ ಒತ್ತಿ','ಎಡಕ್ಕೆ ತಿರುಗಿ','ಬಲಕ್ಕೆ ತಿರುಗಿ','ನೇರವಾಗಿ ಹೋಗಿ','ಮೀಟರ್','ನೀವು ಗಮ್ಯಸ್ಥಾನದ ಹತ್ತಿರ ಇದ್ದೀರಿ','ದಾರಿ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.','ದಾರಿ ಹೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ','ರಸ್ತೆ ದಾಟುವ ಮೊದಲು ಸಹಾಯ ಕೇಳಿ.']
+ en:['Say the name of the place','Estimated match','Tap the screen again to start walking','turn left','turn right','go straight','metres','You are near your destination','Sorry, I could not find the way. Try again.','Directions cancelled','Ask for help before crossing any road.'],
+ hi:['जगह का नाम बोलिए','संभावित मिलान','चलना शुरू करने के लिए स्क्रीन फिर दबाएँ','बाएँ मुड़ें','दाएँ मुड़ें','सीधे चलें','मीटर','आप मंज़िल के पास हैं','रास्ता नहीं मिला। फिर कोशिश करें।','रास्ता बताना बंद किया','सड़क पार करने से पहले मदद लें।'],
+ te:['స్థలం పేరు చెప్పండి','అంచనా ఫలితం','నడక ప్రారంభించడానికి స్క్రీన్ మళ్ళీ నొక్కండి','ఎడమకు తిరగండి','కుడికి తిరగండి','నేరుగా వెళ్ళండి','మీటర్లు','మీరు గమ్యానికి దగ్గరలో ఉన్నారు','దారి దొరకలేదు. మళ్ళీ ప్రయత్నించండి.','దారి చెప్పడం ఆపాను','రోడ్డు దాటే ముందు సహాయం అడగండి.'],
+ ta:['இடத்தின் பெயரைச் சொல்லுங்கள்','அனுமான முடிவு','நடக்கத் தொடங்க திரையை மீண்டும் தொடவும்','இடதுபுறம் திரும்பவும்','வலதுபுறம் திரும்பவும்','நேராகச் செல்லவும்','மீட்டர்','நீங்கள் சேருமிடத்திற்கு அருகில் இருக்கிறீர்கள்','வழி கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.','வழிகாட்டல் நிறுத்தப்பட்டது','சாலையைக் கடக்கும் முன் உதவி கேளுங்கள்.'],
+ kn:['ಸ್ಥಳದ ಹೆಸರು ಹೇಳಿ','ಅಂದಾಜು ಫಲಿತಾಂಶ','ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಪರದೆಯನ್ನು ಮತ್ತೆ ಒತ್ತಿ','ಎಡಕ್ಕೆ ತಿರುಗಿ','ಬಲಕ್ಕೆ ತಿರುಗಿ','ನೇರವಾಗಿ ಹೋಗಿ','ಮೀಟರ್','ನೀವು ಗಮ್ಯಸ್ಥಾನದ ಹತ್ತಿರ ಇದ್ದೀರಿ','ದಾರಿ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.','ದಾರಿ ಹೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಲಾಗಿದೆ','ರಸ್ತೆ ದಾಟುವ ಮೊದಲು ಸಹಾಯ ಕೇಳಿ.']
 };
 const ask=$('ask');
 let goal=null,listening=false,pending=null,watch=null,steps=[],next=0,told=0,job=0;
@@ -224,17 +243,15 @@ function endNav(){
   job++;if(watch!==null)navigator.geolocation.clearWatch(watch);
   watch=null;pending=null;listening=false;ask.textContent='🎤 WHERE TO GO?';
 }
-// added strings, order: heard, tooFar, notHeard, wait, noAI, mic
 const X={
- en:['I heard','That is too far to walk. Please take an auto or bus with help.','I did not hear you. Tap and speak after the beep.','Please wait','The AI is not available now.','Please allow the microphone.','You are at','GPS signal is weak, so this may be wrong. Go near the open sky.'],
+ en:['I heard','That is too far to walk. Please take an auto or bus with help.','I did not hear you. Tap and speak after the beep.','Please wait','The AI is not available now. Check key or connection.','Please allow the microphone in browser settings.','You are at','GPS signal is weak, so this may be wrong. Go near the open sky.'],
  hi:['मैंने सुना','यह पैदल जाने के लिए बहुत दूर है। किसी की मदद से ऑटो या बस लें।','सुनाई नहीं दिया। स्क्रीन दबाकर बीप के बाद बोलें।','रुकिए','AI अभी उपलब्ध नहीं है।','माइक्रोफ़ोन की अनुमति दें।','आप यहाँ हैं','GPS कमज़ोर है, जानकारी गलत हो सकती है। खुली जगह में जाएँ।'],
  te:['నేను విన్నది','ఇది నడవడానికి చాలా దూరం. ఎవరి సహాయంతోనైనా ఆటో లేదా బస్సు ఎక్కండి.','వినబడలేదు. స్క్రీన్ నొక్కి బీప్ తర్వాత మాట్లాడండి.','కొంచెం ఆగండి','AI ఇప్పుడు అందుబాటులో లేదు.','మైక్రోఫోన్ అనుమతి ఇవ్వండి.','మీరు ఇక్కడ ఉన్నారు','GPS బలహీనంగా ఉంది, ఇది తప్పు కావచ్చు. బయట ఖాళీ ప్రదేశానికి వెళ్ళండి.'],
  ta:['நான் கேட்டது','நடந்து செல்ல இது மிகவும் தூரம். ஒருவர் உதவியுடன் ஆட்டோ அல்லது பேருந்தில் செல்லுங்கள்.','கேட்கவில்லை. திரையைத் தொட்டு பீப் ஒலிக்குப் பிறகு பேசுங்கள்.','காத்திருங்கள்','AI இப்போது கிடைக்கவில்லை.','மைக்ரோஃபோன் அனுமதி கொடுங்கள்.','நீங்கள் இருக்கும் இடம்','GPS பலவீனமாக உள்ளது, இது தவறாக இருக்கலாம். திறந்த வெளிக்குச் செல்லுங்கள்.'],
- kn:['ನಾನು ಕೇಳಿದ್ದು','ನಡೆದು ಹೋಗಲು ಇದು ತುಂಬಾ ದೂರ. ಯಾರದಾದರೂ ಸಹಾಯದಿಂದ ಆಟೋ ಅಥವಾ ಬಸ್ ಹಿಡಿಯಿರಿ.','ಕೇಳಿಸಲಿಲ್ಲ. ಪರದೆ ಒತ್ತಿ ಬೀಪ್ ನಂತರ ಮಾತನಾಡಿ.','ಸ್ವಲ್ಪ ಇರಿ','AI ಈಗ ಲಭ್ಯವಿಲ್ಲ.','ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.','ನೀವು ಇರುವ ಸ್ಥಳ','GPS ದುರ್ಬಲವಾಗಿದೆ, ಇದು ತಪ್ಪಾಗಿರಬಹುದು. ತೆರೆದ ಜಾಗಕ್ಕೆ ಹೋಗಿ.']
+ kn:['ನಾನು ಕೇಳಿದ್ದು','ನಡೆದು ಹೋಗಲು ಇದು ತುಂಬಾ ದೂರ. ಯಾರದಾದರೂ ಸಹಾಯದಿಂದ ಆಟೋ ಅಥವಾ ಬಸ್ ಹಿಡಿಯಿರಿ.','ಕೇಳಿಸಲಿಲ್ಲ. ಪರದೆ ಒತ್ತಿ ಬೀಪ್ ನಂತರ ಮಾತನಾಡಿ.','ಸ್ವಲ್ಪ ಇರಿ','AI ಈಗ ಲಭ್ಯವಿಲ್ಲ.','ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನೀಡಿ.','ನೀವು ಇರುವ ಸ್ಥಳ','GPS ದುರ್ಬಲವಾಗಿದೆ, ಇದು ತಪ್ಪಾಗಿರಬಹುದು. ತೆರೆದ ಜಾಗಕ್ಕೆ ಹೋಗಿ.']
 };
 const x=i=>X[sel.value][i];
 const turnText=m=>(m||'').includes('left')?tx(3):(m||'').includes('right')?tx(4):tx(5);
-// reads the first few turns from here to the destination
 async function routeText(me,dest,mode){
   try{
     const d=await getJSON(`https://routing.openstreetmap.de/routed-${mode}/route/v1/driving/${me.longitude},${me.latitude};${dest.lon},${dest.lat}?steps=true&overview=false`);
@@ -259,10 +276,9 @@ const LOC={
  kn:'ಲೊಕೇಶನ್ ಆಫ್ ಆಗಿದೆ. ಅದನ್ನು ಆನ್ ಮಾಡಿ ಅನುಮತಿ ನೀಡಲು ಯಾರನ್ನಾದರೂ ಕೇಳಿ.'
 };
 const why=(e,other)=>[1,2,3].includes(e.code)?LOC[sel.value]:other;
-// ask for mic and location on the first tap, so a helper can allow everything once
 async function askAll(){
   try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop())}catch(e){}
-  try{await where()}catch(e){if(running&&!listening)say(why(e,tx(8)))}
+  try{await where()}catch(e){if(running&&!listening)say(why(e,tx(8)),true,null,true)}
 }
 let audio;
 function beep(){
@@ -273,25 +289,23 @@ const talk=text=>say(text,true,()=>{if(running&&!listening&&Date.now()-dangerAt>
 function listen(quiet){
   repeatText=lastSaid;
   const R=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!R)return say('Voice commands do not work in this browser. Please use Chrome.');
+  if(!R)return say('Voice commands do not work in this browser. Please use Chrome.',true,null,true);
   const id=++job,r=new R();rec=r;let got=false,err='';
   r.lang=L[sel.value].code;listening=true;
   speechSynthesis.cancel();statusEl.textContent='🎤 ...';
   r.onstart=()=>{beep();navigator.vibrate?.(80)};
   r.onresult=e=>{got=true;listening=false;command(e.results[0][0].transcript,id)};
   r.onerror=e=>{err=e.error};
-  r.onend=()=>{if(id!==job||got)return;listening=false;if(!quiet)say(err==='not-allowed'?x(5):x(2))};
-  try{r.start()}catch(e){listening=false;say(x(2))}
+  r.onend=()=>{if(id!==job||got)return;listening=false;if(!quiet)say(err==='not-allowed'?x(5):x(2),true,null,true)};
+  try{r.start()}catch(e){listening=false;say(x(2),true,null,true)}
 }
-// short destination messages: [too far, near]
 const SHORT={
- en:['{p} is {n} kilometres away. That is too far to walk. Take an auto, or say bus stop.','{p} is about {n} steps away. Say yes to start walking.'],
- hi:['{p} {n} किलोमीटर दूर है। पैदल जाने के लिए बहुत दूर है। ऑटो लें, या बस स्टॉप बोलें।','{p} लगभग {n} कदम दूर है। चलना शुरू करने के लिए हाँ बोलें।'],
- te:['{p} {n} కిలోమీటర్ల దూరంలో ఉంది. నడవడానికి చాలా దూరం. ఆటో ఎక్కండి, లేదా బస్ స్టాప్ అని చెప్పండి.','{p} సుమారు {n} అడుగుల దూరంలో ఉంది. నడక ప్రారంభించడానికి అవును అని చెప్పండి.'],
- ta:['{p} {n} கிலோமீட்டர் தூரத்தில் உள்ளது. நடந்து செல்ல மிகவும் தூரம். ஆட்டோவில் செல்லுங்கள், அல்லது பஸ் ஸ்டாப் என்று சொல்லுங்கள்.','{p} சுமார் {n} அடிகள் தூரத்தில் உள்ளது. நடக்கத் தொடங்க ஆம் என்று சொல்லுங்கள்.'],
- kn:['{p} {n} ಕಿಲೋಮೀಟರ್ ದೂರದಲ್ಲಿದೆ. ನಡೆದು ಹೋಗಲು ತುಂಬಾ ದೂರ. ಆಟೋ ಹಿಡಿಯಿರಿ, ಅಥವಾ ಬಸ್ ಸ್ಟಾಪ್ ಎಂದು ಹೇಳಿ.','{p} ಸುಮಾರು {n} ಹೆಜ್ಜೆ ದೂರದಲ್ಲಿದೆ. ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಹೌದು ಎಂದು ಹೇಳಿ.']
+ en:['{p} is about {n} kilometres away. That is too far to walk. Take an auto, or say bus stop.','Estimated: {p} is about {n} steps away. Say yes to start walking.'],
+ hi:['{p} लगभग {n} किलोमीटर दूर है। पैदल जाने के लिए बहुत दूर है। ऑटो लें, या बस स्टॉप बोलें।','अनुमान: {p} लगभग {n} कदम दूर है। चलना शुरू करने के लिए हाँ बोलें।'],
+ te:['{p} సుమారు {n} కిలోమీటర్ల దూరంలో ఉంది. నడవడానికి చాలా దూరం. ఆటో ఎక్కండి, లేదా బస్ స్టాప్ అని చెప్పండి.','అంచనా: {p} సుమారు {n} అడుగుల దూరంలో ఉంది. నడక ప్రారంభించడానికి అవును అని చెప్పండి.'],
+ ta:['{p} சுமார் {n} கிலோமீட்டர் தூரத்தில் உள்ளது. நடந்து செல்ல மிகவும் தூரம். ஆட்டோவில் செல்லுங்கள், அல்லது பஸ் ஸ்டாப் என்று சொல்லுங்கள்.','அனுமானம்: {p} சுமார் {n} அடிகள் தூரத்தில் உள்ளது. நடக்கத் தொடங்க ஆம் என்று சொல்லுங்கள்.'],
+ kn:['{p} ಸುಮಾರು {n} ಕಿಲೋಮೀಟರ್ ದೂರದಲ್ಲಿದೆ. ನಡೆದು ಹೋಗಲು ತುಂಬಾ ದೂರ. ಆಟೋ ಹಿಡಿಯಿರಿ, ಅಥವಾ ಬಸ್ ಸ್ಟಾಪ್ ಎಂದು ಹೇಳಿ.','ಅಂದಾಜು: {p} ಸುಮಾರು {n} ಹೆಜ್ಜೆ ದೂರದಲ್ಲಿದೆ. ನಡೆಯಲು ಪ್ರಾರಂಭಿಸಲು ಹೌದು ಎಂದು ಹೇಳಿ.']
 };
-// search only around the user's GPS position (OpenStreetMap "Overpass")
 const KINDS=[
   [/bus ?(stop|stand)|बस ?(स्टॉप|स्टैंड|अड्डा)|బస్ ?(స్టాప్|స్టాండ్)|(பஸ்|பேருந்து) ?(ஸ்டாப்|ஸ்டாண்ட்|நிறுத்தம்|நிலையம்)|ಬಸ್ ?(ಸ್ಟಾಪ್|ಸ್ಟ್ಯಾಂಡ್|ನಿಲ್ದಾಣ)/,['["highway"="bus_stop"]']],
   [/metro|मेट्रो|మెట్రో|மெட்ரோ|ಮೆಟ್ರೋ/,['["station"="subway"]','["railway"="station"]']],
@@ -345,7 +359,7 @@ async function find(words,id){
     if(m>15000)return talk(msg(0,Math.round(m/1000)));
     pending=list[0];ask.textContent='✅ START WALKING';
     talk(msg(1,Math.round(m/0.7)));
-  }catch(e){if(id===job)say(why(e,tx(8)))}
+  }catch(e){if(id===job)say(why(e,tx(8)),true,null,true)}
 }
 async function guide(){
   const dest=pending,id=++job;pending=null;goal=dest;warned=0;best=Infinity;ask.textContent='✖ CANCEL ROUTE';
@@ -355,10 +369,9 @@ async function guide(){
     if(id!==job)return;
     steps=data.routes[0].legs[0].steps;next=1;told=0;
     say(tx(10),false);
-    watch=navigator.geolocation.watchPosition(move,e=>{endNav();say(why(e,tx(8)))},{enableHighAccuracy:true});
-  }catch(e){if(id===job){endNav();say(why(e,tx(8)))}}
+    watch=navigator.geolocation.watchPosition(move,e=>{endNav();say(why(e,tx(8)),true,null,true)},{enableHighAccuracy:true});
+  }catch(e){if(id===job){endNav();say(why(e,tx(8)),true,null,true)}}
 }
-// walking guidance in steps. order: walk, then, now, left, right, behind, newWay, temp, rain, dry
 const G={
  en:['Walk about {n} steps','then {t}','{t} now','Turn your body to the left','Turn your body to the right','Turn around','Finding a new way','Temperature {n} degrees','It is raining','No rain right now'],
  hi:['लगभग {n} कदम चलें','फिर {t}','अब {t}','अपना शरीर बाईं ओर घुमाएँ','अपना शरीर दाईं ओर घुमाएँ','पीछे मुड़ें','नया रास्ता ढूँढ रहा हूँ','तापमान {n} डिग्री','बारिश हो रही है','अभी बारिश नहीं है'],
@@ -367,7 +380,6 @@ const G={
  kn:['ಸುಮಾರು {n} ಹೆಜ್ಜೆ ನಡೆಯಿರಿ','ನಂತರ {t}','ಈಗ {t}','ನಿಮ್ಮ ದೇಹವನ್ನು ಎಡಕ್ಕೆ ತಿರುಗಿಸಿ','ನಿಮ್ಮ ದೇಹವನ್ನು ಬಲಕ್ಕೆ ತಿರುಗಿಸಿ','ಹಿಂದಕ್ಕೆ ತಿರುಗಿ','ಹೊಸ ದಾರಿ ಹುಡುಕುತ್ತಿದ್ದೇನೆ','ತಾಪಮಾನ {n} ಡಿಗ್ರಿ','ಮಳೆ ಬರುತ್ತಿದೆ','ಈಗ ಮಳೆ ಇಲ್ಲ']
 };
 const g=(i,v)=>G[sel.value][i].replace('{n}',v).replace('{t}',v);
-// compass direction the back camera is facing
 let heading=null;
 addEventListener('deviceorientationabsolute',e=>{
   if(e.alpha===null)return;
@@ -408,9 +420,6 @@ ask.onclick=()=>{
 
 go.onclick=()=>running?stop(L[sel.value].stop):start();
 
-
-// ---- contacts, calling, emergency, songs, around, repeat, help ----
-// order: tapCall, noContact, saved, emergency, tapSong, nothing, help
 const F={
  en:['Tap the screen to call {n}.','I do not have that contact. Saved names are: {n}','No contacts saved. Ask a helper to add them.','Emergency. Tap the screen to call {n}.','Tap the screen to open the song on YouTube.','I do not see anything I know right now. Be careful.','You can say: save contact. Call and a name. Emergency. What is around me. Repeat. Where am I. A place name. Play a song. Stop.'],
  hi:['{n} को कॉल करने के लिए स्क्रीन दबाएँ।','यह नाम सेव नहीं है। सेव नाम: {n}','कोई नंबर सेव नहीं है। किसी से जोड़ने को कहें।','आपातकाल। {n} को कॉल करने के लिए स्क्रीन दबाएँ।','यूट्यूब पर गाना खोलने के लिए स्क्रीन दबाएँ।','अभी कुछ पहचान में नहीं आ रहा। सावधान रहें।','आप बोल सकते हैं: नंबर सेव करो। नाम को कॉल करो। बचाओ। आसपास क्या है। दोबारा बोलो। मैं कहाँ हूँ। जगह का नाम। गाना चलाओ। बंद।'],
@@ -422,7 +431,6 @@ const f=(i,n='')=>F[sel.value][i].replace('{n}',()=>n);
 const contacts=()=>{try{return JSON.parse(localStorage.getItem('contacts'))||[]}catch(e){return []}};
 let tapUrl=null;
 const GREEN={en:'Then press the call button, at the bottom middle of the screen.',hi:'फिर स्क्रीन के नीचे बीच में कॉल बटन दबाएँ।',te:'తర్వాత స్క్రీన్ కింద మధ్యలో ఉన్న కాల్ బటన్ నొక్కండి.',ta:'பிறகு திரையின் கீழே நடுவில் உள்ள அழைப்பு பொத்தானை அழுத்தவும்.',kn:'ನಂತರ ಪರದೆಯ ಕೆಳಗೆ ಮಧ್ಯದಲ್ಲಿರುವ ಕರೆ ಬಟನ್ ಒತ್ತಿ.'};
-// for calls, try opening the dialer at once; if the phone blocks it, the tap still works
 function offer(url,msg){
   tapUrl=url;
   const call=url.startsWith('tel:');
@@ -445,7 +453,7 @@ function extra(words){
   if(/^(help|commands|what can you do)$|^(मदद|సహాయం|உதவி|ಸಹಾಯ)$/.test(w)){say(f(6)+' '+TIP[sel.value]);return true}
   if(/^(repeat|say (that |it )?again)\b|दोबारा|फिर से बोल|మళ్ళీ చెప్ప|మళ్లీ చెప్ప|மீண்டும் சொல்|ಮತ್ತೆ ಹೇಳ/.test(w)){say(repeatText||f(6));return true}
   if(/around me|in front of me|what do you see|आसपास क्या|सामने क्या|చుట్టూ ఏ|ముందు ఏ|சுற்றி என்ன|முன்னால் என்ன|ಸುತ್ತ ಏನ|ಮುಂದೆ ಏನ/.test(w)){
-    const t=L[sel.value],W=around.map(i=>{const name=sel.value==='en'?i.cls:N[i.cls][IDX[sel.value]];return name+', '+t[i.c<0.3?'left':i.c>0.7?'right':'ahead']});
+    const t=L[sel.value],W=around.map(i=>{const name=sel.value==='en'?i.cls:N[i.cls][IDX[sel.value]];const tag=i.score<0.6?ui(0):'';return tag+name+', '+t[i.c<0.3?'left':i.c>0.7?'right':'ahead']});
     say(W.length?[...new Set(W)].join('. '):f(5));return true}
   const who=callName(w);
   if(who){
@@ -472,12 +480,8 @@ $('people').onclick=async()=>{
   say(list.length+' contacts saved. The first one is the emergency contact.');
 };
 
-// helper buttons appear only when the link ends with ?helper
 if(/[?&]helper/.test(location.search||''))document.body.classList.add('helper');
 
-// ---- hands-free control: whole screen is one button ----
-// ---- save a contact completely by voice: name, number, yes ----
-// order: askName, askNumber, confirm, saved, badNumber, cancelled
 const SV={
  en:['Say the name of the person.','Now say the phone number.','{n}. Number {d}. Say yes to save, or no to cancel.','Saved. Now you can say: call {n}.','I did not get a full number. Say the number again.','Contact not saved.'],
  hi:['व्यक्ति का नाम बोलिए।','अब फ़ोन नंबर बोलिए।','{n}. नंबर {d}. सेव करने के लिए हाँ, रद्द करने के लिए नहीं बोलें।','सेव हो गया। अब आप बोल सकते हैं: {n} को कॉल करो।','पूरा नंबर नहीं मिला। नंबर फिर बोलिए।','सेव नहीं किया।'],
@@ -526,7 +530,7 @@ async function command(words,id){
   const other=Object.keys(MORE).find(k=>[MORE[k][0],english_name.of(k)].some(n=>n.toLowerCase()===said));
   if(other)return choose(other);
   const hit=Object.keys(langs).find(k=>new RegExp('^(?:'+langs[k].source+')(?:లో|ில்|ல்|ದಲ್ಲಿ|ನಲ್ಲಿ)?$').test(said));
-  if(hit){current=sel.value=hit;endNav();save();last='';return say(L[hit].start)}
+  if(hit){current=sel.value=hit;endNav();save();syncIntro();last='';return say(L[hit].start)}
   if(pending&&/^(yes|yeah|ok|okay|start|let's go|go|haan|हाँ|हां|అవును|ஆம்|ಹೌದು)\b|^(हाँ|हां|అవును|ஆம்|ಹೌದು)/.test(w))return guide();
   if(/^(no|cancel)\b|नहीं|వద్దు|வேண்டாம்|ಬೇಡ/.test(w)&&(pending||watch!==null)){endNav();trip=null;return say(tx(9))}
   if(extra(words))return;
@@ -546,7 +550,7 @@ async function whereAmI(id){
   try{
     const t=await hereText(await where());
     if(id===job)say(t||tx(8));
-  }catch(e){if(id===job)say(why(e,tx(8)))}
+  }catch(e){if(id===job)say(why(e,tx(8)),true,null,true)}
 }
 function photo(){
   if(!cam.videoWidth)return null;
@@ -584,20 +588,19 @@ async function askAI(words,id,key){
   }catch(e){
     if(id!==job)return;
     if(words.split(' ').length<=2||/\b(go|take me|navigate)\b/i.test(words))return find(words,id);
-    say(x(4));
+    say(x(4),true,null,true);
   }
 }
 $('key').onclick=()=>{
-  const k=prompt('Helper: paste the Gemini API key. It is saved only on this phone.');
+  const k=prompt('Demo helper only: paste the Gemini API key. Saved locally in this browser only.');
   if(k===null)return;
   try{localStorage.setItem('gkey',k.trim())}catch(e){}
-  say(k.trim()?'AI key saved':'AI key removed');
+  say(k.trim()?'AI key saved locally':'AI key removed');
 };
 const save=()=>{try{localStorage.setItem('lang',sel.value)}catch(e){}};
 let pref=navigator.language.slice(0,2);
 try{pref=localStorage.getItem('lang')||pref}catch(e){}
 
-// ---- more languages: translated once with the helper's AI key, then saved on the phone ----
 const SEARCH={
  en:'Searching for {q} near your current location.',hi:'आपके पास {q} ढूँढ रहा हूँ।',te:'మీ దగ్గర్లో {q} వెతుకుతున్నాను.',ta:'உங்கள் அருகில் {q} தேடுகிறேன்.',kn:'ನಿಮ್ಮ ಹತ್ತಿರ {q} ಹುಡುಕುತ್ತಿದ್ದೇನೆ.'};
 const TIME={
@@ -614,7 +617,6 @@ const TIP={
  en:'Swipe left or right to change language. To remove saved numbers, say delete contacts.',hi:'भाषा बदलने के लिए बाएँ या दाएँ स्वाइप करें। नंबर मिटाने के लिए कॉन्टैक्ट मिटाओ बोलें।',te:'భాష మార్చడానికి ఎడమకు లేదా కుడికి స్వైప్ చేయండి. నంబర్లు తొలగించడానికి కాంటాక్ట్స్ తొలగించు అనండి.',ta:'மொழியை மாற்ற இடது அல்லது வலது பக்கம் ஸ்வைப் செய்யவும். எண்களை அழிக்க காண்டாக்ட் அழி என்று சொல்லுங்கள்.',kn:'ಭಾಷೆ ಬದಲಿಸಲು ಎಡಕ್ಕೆ ಅಥವಾ ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ನಂಬರ್ ಅಳಿಸಲು ಕಾಂಟ್ಯಾಕ್ಟ್ ಅಳಿಸು ಎಂದು ಹೇಳಿ.'};
 const TABLES={V,X,G,F,SV,SHORT,LOC,GREEN,SEARCH,TIME,DEL,TIP};
 const english=()=>{const p={L:{...L.en},N:Object.keys(N)};delete p.L.code;for(const k in TABLES)p[k]=TABLES[k].en;return p};
-// accept a translation only if nothing is missing, including the {n} style blanks
 const same=(a,b)=>typeof a==='string'?typeof b==='string'&&(a.match(/\{\w+\}/g)||[]).every(t=>b.includes(t)):!!b&&(!Array.isArray(a)||a.length===b.length)&&Object.keys(a).every(k=>same(a[k],b[k]));
 function install(code,p){
   if(!same(english(),p))return false;
@@ -646,18 +648,17 @@ async function choose(code,speak=true){
   if(!L[code])statusEl.textContent='Please wait. Getting '+(MORE[code]?.[0]||code)+'...';
   const ok=await ready(code);
   sel.disabled=false;
-  if(!ok)return say(getKey()?'Could not get this language. Check the internet and try again.':'For this language, a helper must first add the AI key. Open the link ending in ?helper');
-  endNav();current=sel.value=code;last='';save();
+  if(!ok)return say(getKey()?'Could not get this language. Check the internet and try again.':'For this language, a helper must first add the AI key. Open the link ending in ?helper',true,null,true);
+  endNav();current=sel.value=code;save();syncIntro();last='';
   if(speak)say(L[code].start);
 }
 sel.onchange=()=>choose(sel.value);
 
 const pad=$('pad');
-if(L[pref])current=sel.value=pref;else if(MORE[pref])choose(pref,false);
+if(L[pref]){current=sel.value=pref;syncIntro()}else if(MORE[pref])choose(pref,false);
 let timer,held=false,sx0=0,sy0=0,swiped=false,busy=false;
 async function swipe(step){
   if(busy)return;busy=true;
-  // without the AI key, only languages already on this phone can be used
   const all=[...sel.options].map(o=>o.value).filter(k=>getKey()||L[k]||localStorage.getItem('pack-'+k));
   const code=all[(all.indexOf(sel.value)+step+all.length)%all.length];
   job++;listening=false;try{rec?.abort()}catch(e){}
@@ -686,6 +687,10 @@ pad.onclick=()=>{
   if(listening)return;
   listen();
 };
+
+// spoken introduction on opening; Chrome may block sound until the first touch
+syncIntro();
+setTimeout(()=>{if(!running)say(introEl.textContent)},800);
 
 setInterval(()=>{$('orb').className=listening?'hear':!running?'':spoken.close&&Date.now()-spoken.at<3000?'danger':'on'},200);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)quit()});
