@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Third Eye v30 - voice guide</title>
+<title>Third Eye v31 - voice guide</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;min-height:100dvh;padding:12px;gap:12px}
@@ -45,7 +45,7 @@ body:not(.helper) #key,body:not(.helper) #people{display:none}
 </style>
 </head>
 <body>
-<h1>Third Eye v30</h1>
+<h1>Third Eye v31</h1>
 <select id="lang" aria-label="Choose language">
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
@@ -64,7 +64,7 @@ body:not(.helper) #key,body:not(.helper) #people{display:none}
 <button type="button" id="key">Helper: add AI key</button>
 <button type="button" id="people">Helper: add contacts</button>
 <p id="limits">Prototype limits: may miss stairs, drop-offs, glass, or moving traffic. Always verify surroundings.</p>
-<small>Student prototype. It can miss things. Always use a cane or a helper. Version 30</small>
+<small>Student prototype. It can miss things. Always use a cane or a helper. Version 31</small>
 
 <script>
 const L = {
@@ -545,7 +545,14 @@ async function command(words,id){
   if(/what.*\btime\b|time now|समय|సమయం|நேரம்|ಸಮಯ/.test(w))return say(new Date().toLocaleTimeString(L[sel.value].code,{hour:'numeric',minute:'2-digit'}));
   find(words,id);
 }
-const getKey=()=>{try{return localStorage.getItem('gkey')}catch(e){return null}};
+// phones without their own key use the shared Apps Script, which holds the key privately
+const SHARED='https://script.google.com/macros/s/AKfycbwNoZHtYlhJ69Hq4mIo0x9ZTORtdsFdTaqETwVWNLRzat2OqH6fBGx4CGpsUyEMUPu-/exec';
+const getKey=()=>{try{return localStorage.getItem('gkey')||'shared'}catch(e){return 'shared'}};
+async function aiFetch(url,opts){
+  if(opts.headers['x-goog-api-key']!=='shared')return fetch(url,opts);
+  const j=await(await fetch(SHARED,{method:'POST',signal:opts.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:opts.body})).json();
+  return new Response(JSON.stringify(j),{status:j.error?.code||(j.candidates?200:502)});
+}
 async function whereAmI(id){
   try{
     const t=await hereText(await where());
@@ -575,7 +582,7 @@ async function askAI(words,id,key){
     const prompt=`You are a warm, friendly companion and guide for a blind person. Chat naturally like a kind friend: answer questions, make small talk, tell a short story or joke if asked, and sometimes ask a gentle follow-up question. The photo, if attached, is from the phone on their chest. Time now: ${new Date().toLocaleString('en-IN')}. ${now?'Live weather: '+now:''} ${trip?'Chosen destination: '+trip.name+', '+Math.round(trip.m)+' metres in a straight line. ':''}Earlier chat: ${JSON.stringify(chat)}. They now said: "${words}". Reply with JSON {"go":"","answer":""}. Put a short place name in English, such as KFC, market or metro station, in "go" only if they want to travel there or only named a place. Otherwise answer in ${lang}, in at most 3 short sentences. Mention what is in the photo only if they ask or if there is a danger ahead. Never say a path or road is safe to walk or cross. Do not invent facts; say when you are not sure. You can do calculations and help with studies, news, sports, politics and general questions. Use search for anything recent. Stay neutral on politics. Never recite song lyrics. Output only the JSON, with no other text.`;
     const parts=[{text:prompt}];
     if(img)parts.push({inline_data:{mime_type:'image/jpeg',data:img}});
-    const call=search=>fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],...(search?{tools:[{google_search:{}}]}:{generationConfig:{responseMimeType:'application/json'}})})});
+    const call=search=>aiFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(20000),headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{parts}],...(search?{tools:[{google_search:{}}]}:{generationConfig:{responseMimeType:'application/json'}})})});
     let r=await call(true);
     if(!r.ok)r=await call(false);
     if(!r.ok)throw new Error(r.status);
@@ -587,7 +594,7 @@ async function askAI(words,id,key){
     talk(out.answer);
   }catch(e){
     if(id!==job)return;
-    if(words.split(' ').length<=2||/\b(go|take me|navigate)\b/i.test(words))return find(words,id);
+    if(words.split(' ').length<=2||/\b(go|take me|navigate|near|nearby|nearest)\b/i.test(words))return find(words,id);
     say(x(4),true,null,true);
   }
 }
@@ -626,7 +633,7 @@ function install(code,p){
   return true;
 }
 async function gemini(text,json){
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify({contents:[{parts:[{text}]}],...(json?{generationConfig:{responseMimeType:'application/json'}}:{})})});
+  const r=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body:JSON.stringify({contents:[{parts:[{text}]}],...(json?{generationConfig:{responseMimeType:'application/json'}}:{})})});
   if(!r.ok)throw new Error(r.status);
   return (await r.json()).candidates[0].content.parts.map(p=>p.text||'').join('').trim();
 }
@@ -659,7 +666,7 @@ if(L[pref]){current=sel.value=pref;syncIntro()}else if(MORE[pref])choose(pref,fa
 let timer,held=false,sx0=0,sy0=0,swiped=false,busy=false;
 async function swipe(step){
   if(busy)return;busy=true;
-  const all=[...sel.options].map(o=>o.value).filter(k=>getKey()||L[k]||localStorage.getItem('pack-'+k));
+  const all=[...sel.options].map(o=>o.value).filter(k=>L[k]||localStorage.getItem('pack-'+k));
   const code=all[(all.indexOf(sel.value)+step+all.length)%all.length];
   job++;listening=false;try{rec?.abort()}catch(e){}
   speechSynthesis.cancel();beep();
