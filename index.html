@@ -471,11 +471,11 @@ let repeatText='';
 $('people').onclick=async()=>{
   const list=contacts();
   const add=(names,tel)=>{tel=(tel||'').replace(/[^+\d]/g,'');names=(names||'').split('/').map(n=>n.trim()).filter(Boolean);if(names.length&&tel)list.push({names,tel})};
-  if(confirm('Press OK to add a contact. Press Cancel to delete all saved contacts.')){
+  if(confirm('You have '+list.length+' saved contacts. Press OK to add one. Press Cancel to keep them as they are.')){
     let picked=false;
     if(navigator.contacts?.select)try{(await navigator.contacts.select(['name','tel'],{multiple:true})).forEach(c=>add(c.name?.[0],c.tel?.[0]));picked=true}catch(e){}
     if(!picked)add(prompt('Name as the user will say it. For more spellings use / like Amma/अम्मा'),prompt('Phone number'));
-  }else list.length=0;
+  }
   try{localStorage.setItem('contacts',JSON.stringify(list))}catch(e){}
   say(list.length+' contacts saved. The first one is the emergency contact.');
 };
@@ -490,6 +490,14 @@ const SV={
  kn:['ವ್ಯಕ್ತಿಯ ಹೆಸರು ಹೇಳಿ.','ಈಗ ಫೋನ್ ನಂಬರ್ ಹೇಳಿ.','{n}. ನಂಬರ್ {d}. ಸೇವ್ ಮಾಡಲು ಹೌದು, ಬೇಡವಾದರೆ ಬೇಡ ಎಂದು ಹೇಳಿ.','ಸೇವ್ ಆಯಿತು. ಈಗ {n} ಗೆ ಕಾಲ್ ಮಾಡು ಎಂದು ಹೇಳಬಹುದು.','ಪೂರ್ಣ ನಂಬರ್ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ.','ಸೇವ್ ಮಾಡಲಿಲ್ಲ.']
 };
 let adding=null,deleting=false;
+const LIST=/^(?:(?:read|list|tell|say|show) )?(?:(?:me )?(?:my|saved|the) )?(?:saved )?contacts?(?: list)?$|^(?:who is|who are|what are)(?: my)? (?:saved )?contacts|how many contacts|मेरे (?:कॉन्टैक्ट|नंबर)|నా (?:కాంటాక్ట్|నంబర్)|என் (?:காண்டாக்ட்|எண்)|ನನ್ನ (?:ಕಾಂಟ್ಯಾಕ್ಟ್|ನಂಬರ್)/;
+const CL={
+ en:['Saved contacts: {n}. Say call and the name.','No contacts saved. To add one, say save contact.'],
+ hi:['सेव नाम: {n}। कॉल करने के लिए नाम के साथ कॉल करो बोलें।','कोई नंबर सेव नहीं है। जोड़ने के लिए कॉन्टैक्ट सेव करो बोलें।'],
+ te:['సేవ్ చేసిన పేర్లు: {n}. కాల్ చేయడానికి పేరు చెప్పి కాల్ చేయి అనండి.','ఏ నంబర్ సేవ్ చేయలేదు. చేర్చడానికి కాంటాక్ట్ సేవ్ చేయి అనండి.'],
+ ta:['சேமித்த பெயர்கள்: {n}. அழைக்க பெயருடன் கால் செய் என்று சொல்லுங்கள்.','எண் எதுவும் சேமிக்கப்படவில்லை. சேர்க்க காண்டாக்ட் சேமி என்று சொல்லுங்கள்.'],
+ kn:['ಸೇವ್ ಆದ ಹೆಸರುಗಳು: {n}. ಕರೆ ಮಾಡಲು ಹೆಸರಿನೊಂದಿಗೆ ಕಾಲ್ ಮಾಡು ಎಂದು ಹೇಳಿ.','ಯಾವ ನಂಬರ್ ಸೇವ್ ಆಗಿಲ್ಲ. ಸೇರಿಸಲು ಕಾಂಟ್ಯಾಕ್ಟ್ ಸೇವ್ ಮಾಡು ಎಂದು ಹೇಳಿ.']
+};
 const SAVE=/(save|add|new)\b.*\b(contact|number)|(नंबर|कॉन्टैक्ट|संपर्क).*(सेव|जोड़)|(నంబర్|కాంటాక్ట్).*(సేవ్|జోడించ)|(எண்|நம்பர்|காண்டாக்ட்).*(சேமி|சேர்|சேவ்)|(ನಂಬರ್|ಕಾಂಟ್ಯಾಕ್ಟ್).*(ಸೇವ್|ಸೇರಿಸ)/;
 function saveContact(w){
   if(!adding&&!SAVE.test(w))return false;
@@ -523,6 +531,7 @@ async function command(words,id){
     if(/^(yes|yeah|ok|okay|हाँ|हां|అవును|ஆம்|ಹೌದು)/.test(w)){try{localStorage.removeItem('contacts')}catch(e){}return say(DEL[sel.value][1])}
     return say(DEL[sel.value][2])}
   if(!adding&&/(delete|remove|erase)\b.*\b(contacts?|numbers?)|(नंबर|कॉन्टैक्ट).*(मिटा|हटा)|(నంబర్|కాంటాక్ట్).*తొలగ|(எண்|நம்பர்|காண்டாக்ட்).*(அழி|நீக்கு)|(ನಂಬರ್|ಕಾಂಟ್ಯಾಕ್ಟ್).*ಅಳಿಸ/.test(w)){deleting=true;return talk(DEL[sel.value][0])}
+  if(!adding&&LIST.test(w)){const l=contacts(),m=CL[sel.value]||CL.en;return say(l.length?m[0].replace('{n}',()=>l.map(c=>c.names[0]).join(', ')):m[1])}
   if(saveContact(w))return;
   const langs={en:/english|इंग्लिश|ఇంగ్లీష్|ஆங்கிலம்|ಇಂಗ್ಲಿಷ್/,hi:/hindi|हिंदी|हिन्दी|హిందీ|ஹிந்தி|ಹಿಂದಿ/,te:/telugu|तेलुगु|తెలుగు|தெலுங்கு|ತೆಲುಗು/,ta:/tamil|तमिल|తమిళ|தமிழ்|ತಮಿಳು/,kn:/kannada|कन्नड़|కన్నడ|கன்னடம்|ಕನ್ನಡ/};
   const said=w.replace(/[.?!,]/g,' ').split(/\s+/).filter(t=>t&&!/^(speak|talk|in|change|switch|to|language|please|में|बोलो|बोलिए|भाषा|మాట్లాడు|మాట్లాడండి|భాష|பேசு|பேசுங்கள்|மொழி|ಮಾತನಾಡಿ|ಭಾಷೆ)$/.test(t)).join(' ');
@@ -621,7 +630,7 @@ const DEL={
  ta:['சேமித்த எல்லா எண்களையும் அழிக்கவா? ஆம் அல்லது வேண்டாம் என்று சொல்லுங்கள்.','எல்லா எண்களும் அழிக்கப்பட்டன.','எதுவும் அழிக்கப்படவில்லை.'],
  kn:['ಸೇವ್ ಆದ ಎಲ್ಲಾ ನಂಬರ್ ಅಳಿಸಲೇ? ಹೌದು ಅಥವಾ ಬೇಡ ಎಂದು ಹೇಳಿ.','ಎಲ್ಲಾ ನಂಬರ್ ಅಳಿಸಲಾಗಿದೆ.','ಏನನ್ನೂ ಅಳಿಸಿಲ್ಲ.']};
 const TIP={
- en:'Swipe left or right to change language. To remove saved numbers, say delete contacts.',hi:'भाषा बदलने के लिए बाएँ या दाएँ स्वाइप करें। नंबर मिटाने के लिए कॉन्टैक्ट मिटाओ बोलें।',te:'భాష మార్చడానికి ఎడమకు లేదా కుడికి స్వైప్ చేయండి. నంబర్లు తొలగించడానికి కాంటాక్ట్స్ తొలగించు అనండి.',ta:'மொழியை மாற்ற இடது அல்லது வலது பக்கம் ஸ்வைப் செய்யவும். எண்களை அழிக்க காண்டாக்ட் அழி என்று சொல்லுங்கள்.',kn:'ಭಾಷೆ ಬದಲಿಸಲು ಎಡಕ್ಕೆ ಅಥವಾ ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ನಂಬರ್ ಅಳಿಸಲು ಕಾಂಟ್ಯಾಕ್ಟ್ ಅಳಿಸು ಎಂದು ಹೇಳಿ.'};
+ en:'Swipe left or right to change language. To save a number, say save contact. To hear saved names, say my contacts. To remove them, say delete contacts.',hi:'भाषा बदलने के लिए बाएँ या दाएँ स्वाइप करें। नंबर मिटाने के लिए कॉन्टैक्ट मिटाओ बोलें।',te:'భాష మార్చడానికి ఎడమకు లేదా కుడికి స్వైప్ చేయండి. నంబర్లు తొలగించడానికి కాంటాక్ట్స్ తొలగించు అనండి.',ta:'மொழியை மாற்ற இடது அல்லது வலது பக்கம் ஸ்வைப் செய்யவும். எண்களை அழிக்க காண்டாக்ட் அழி என்று சொல்லுங்கள்.',kn:'ಭಾಷೆ ಬದಲಿಸಲು ಎಡಕ್ಕೆ ಅಥವಾ ಬಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ. ನಂಬರ್ ಅಳಿಸಲು ಕಾಂಟ್ಯಾಕ್ಟ್ ಅಳಿಸು ಎಂದು ಹೇಳಿ.'};
 const TABLES={V,X,G,F,SV,SHORT,LOC,GREEN,SEARCH,TIME,DEL,TIP};
 const english=()=>{const p={L:{...L.en},N:Object.keys(N)};delete p.L.code;for(const k in TABLES)p[k]=TABLES[k].en;return p};
 const same=(a,b)=>typeof a==='string'?typeof b==='string'&&(a.match(/\{\w+\}/g)||[]).every(t=>b.includes(t)):!!b&&(!Array.isArray(a)||a.length===b.length)&&Object.keys(a).every(k=>same(a[k],b[k]));
